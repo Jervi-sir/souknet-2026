@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Public;
+
+use App\Domains\Businesses\Models\BusinessProfile;
+use App\Domains\Catalogs\Models\BusinessCategory;
+use App\Domains\Catalogs\Models\Wilaya;
+use App\Domains\Organizations\Enums\OrganizationStatus;
+use App\Domains\Products\Enums\ProductStatus;
+use App\Domains\Products\Models\Product;
+use App\Domains\Stores\Enums\StoreStatus;
+use App\Domains\Stores\Models\Store;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class BusinessDirectoryController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
+        $categoryId = is_numeric($request->query('category')) ? (int) $request->query('category') : null;
+        $wilayaId = is_numeric($request->query('wilaya')) ? (int) $request->query('wilaya') : null;
+
+        $businesses = BusinessProfile::query()
+            ->with(['category:id,name_en', 'wilaya:id,code,name_fr'])
+            ->where('is_published', true)
+            ->whereHas('organization', static fn ($q) => $q->where('status', OrganizationStatus::Active))
+            ->when($search !== '', static function ($q) use ($search): void {
+                $q->where(static function ($sub) use ($search): void {
+                    $sub->where('name', 'ilike', "%{$search}%")
+                        ->orWhere('tagline', 'ilike', "%{$search}%")
+                        ->orWhere('description', 'ilike', "%{$search}%");
+                });
+            })
+            ->when($categoryId !== null, static fn ($q) => $q->where('business_category_id', $categoryId))
+            ->when($wilayaId !== null, static fn ($q) => $q->where('wilaya_id', $wilayaId))
+            ->orderByDesc('verified_at')
+            ->orderBy('name')
+            ->limit(60)
+            ->get()
+            ->map(static fn (BusinessProfile $p): array => [
+                'slug' => $p->slug,
+                'name' => $p->name,
+                'tagline' => $p->tagline,
+                'category' => $p->category?->name_en,
+                'wilaya' => $p->wilaya !== null ? "{$p->wilaya->code} - {$p->wilaya->name_fr}" : null,
+                'is_verified' => $p->isVerified(),
+            ])
+            ->all();
+
+        $categories = BusinessCategory::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['id', 'name_en'])
+            ->map(static fn (BusinessCategory $c): array => ['id' => $c->id, 'label' => $c->name_en])
+            ->all();
+
+        $wilayas = Wilaya::query()
+            ->where('is_active', true)
+            ->orderBy('code')
+            ->get(['id', 'code', 'name_fr'])
+            ->map(static fn (Wilaya $w): array => ['id' => $w->id, 'label' => "{$w->code} - {$w->name_fr}"])
+            ->all();
+
+        return Inertia::render('directory/index', [
+            'businesses' => $businesses,
+            'categories' => $categories,
+            'wilayas' => $wilayas,
+            'filters' => [
+                'q' => $search,
+                'category' => $categoryId !== null ? (string) $categoryId : '',
+                'wilaya' => $wilayaId !== null ? (string) $wilayaId : '',
+            ],
+        ]);
+    }
+
+    public function show(BusinessProfile $businessProfile): Response
+    {
+        abort_unless($businessProfile->is_published, 404);
+        $businessProfile->loadMissing(['organization', 'category:id,name_en', 'wilaya:id,code,name_fr']);
+        abort_unless($businessProfile->organization !== null && $businessProfile->organization->isActive(), 404);
+
+        $publicStore = Store::query()
+            ->where('organization_id', $businessProfile->organization_id)
+            ->where('status', StoreStatus::Active)
+            ->where('is_published', true)
+            ->first(['name', 'subdomain']);
+
+        $catalog = Product::query()
+            ->with('variants')
+            ->where('organization_id', $businessProfile->organization_id)
+            ->where('status', ProductStatus::Active)
+            ->orderByDesc('id')
+            ->limit(12)
+            ->get()
+            ->map(static function (Product $product): array {
+                $variant = $product->variants->firstWhere('is_default', true) ?? $product->variants->first();
+
+                return [
+                    'slug' => $product->slug,
+                    'name' => $product->name,
+                    'price_minor' => $variant->price_minor ?? 0,
+                    'currency_code' => $variant->currency_code ?? 'DZD',
+                ];
+            })
+            ->all();
+
+        return Inertia::render('directory/show', [
+            'business' => [
+                'slug' => $businessProfile->slug,
+                'name' => $businessProfile->name,
+                'tagline' => $businessProfile->tagline,
+                'description' => $businessProfile->description,
+                'category' => $businessProfile->category?->name_en,
+                'wilaya' => $businessProfile->wilaya !== null ? "{$businessProfile->wilaya->code} - {$businessProfile->wilaya->name_fr}" : null,
+                'address_line' => $businessProfile->address_line,
+                'phone' => $businessProfile->phone,
+                'email' => $businessProfile->email,
+                'website_url' => $businessProfile->website_url,
+                'is_verified' => $businessProfile->isVerified(),
+            ],
+            'storefront' => $publicStore !== null ? [
+                'name' => $publicStore->name,
+                'subdomain' => $publicStore->subdomain,
+            ] : null,
+            'catalog' => $catalog,
+        ]);
+    }
+}
