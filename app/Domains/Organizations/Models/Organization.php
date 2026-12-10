@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -74,6 +75,15 @@ class Organization extends Model
     public function getRouteKeyName(): string
     {
         return 'ulid';
+    }
+
+    public function logoUrl(): ?string
+    {
+        $logoPath = $this->settings['logo_path'] ?? null;
+
+        return is_string($logoPath) && $logoPath !== ''
+            ? Storage::disk('public')->url($logoPath)
+            : null;
     }
 
     /**

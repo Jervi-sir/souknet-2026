@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
+import { SettingsHeader } from '@/components/souknet/settings-header';
 import { cn } from '@/lib/utils';
 
 type PageHeaderProps = {
-    title: string;
-    description?: string;
+    title: ReactNode;
+    description?: ReactNode;
     actions?: ReactNode;
     className?: string;
 };
@@ -15,27 +16,12 @@ export function PageHeader({
     className,
 }: PageHeaderProps) {
     return (
-        <div
-            className={cn(
-                'flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between',
-                className,
-            )}
-        >
-            <div className="min-w-0 space-y-1">
-                <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
-                    {title}
-                </h1>
-                {description && (
-                    <p className="text-sm text-muted-foreground">
-                        {description}
-                    </p>
-                )}
-            </div>
-            {actions && (
-                <div className="flex shrink-0 items-center gap-2">
-                    {actions}
-                </div>
-            )}
-        </div>
+        <SettingsHeader
+            title={title}
+            description={description}
+            aside={actions}
+            bordered={false}
+            className={cn('rounded border border-border bg-card', className)}
+        />
     );
 }

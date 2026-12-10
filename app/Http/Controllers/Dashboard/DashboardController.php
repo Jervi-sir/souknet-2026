@@ -34,45 +34,50 @@ class DashboardController extends Controller
         }
 
         $orgId = $organization->id;
+        $storeId = $tenantContext->storeId();
 
-        $totalOrders = Order::query()->where('organization_id', $orgId)->count();
-        $pendingConfirmation = Order::query()
+        $ordersBase = static fn () => Order::query()
             ->where('organization_id', $orgId)
+            ->when($storeId !== null, static fn ($q) => $q->where('store_id', $storeId));
+
+        $totalOrders = $ordersBase()->count();
+        $pendingConfirmation = $ordersBase()
             ->whereIn('confirmation_status', [ConfirmationStatus::Pending, ConfirmationStatus::Queued, ConfirmationStatus::Assigned, ConfirmationStatus::Scheduled])
             ->count();
-        $confirmedOrders = Order::query()
-            ->where('organization_id', $orgId)
+        $confirmedOrders = $ordersBase()
             ->where('confirmation_status', ConfirmationStatus::Confirmed)
             ->count();
-        $deliveredOrders = Order::query()
-            ->where('organization_id', $orgId)
+        $deliveredOrders = $ordersBase()
             ->where('delivery_status', DeliveryStatus::Delivered)
             ->count();
-        $returnedOrCancelled = Order::query()
-            ->where('organization_id', $orgId)
+        $returnedOrCancelled = $ordersBase()
             ->where(static function ($q): void {
                 $q->where('status', OrderStatus::Cancelled)
                     ->orWhere('delivery_status', DeliveryStatus::Returned);
             })
             ->count();
 
-        $grossCodMinor = (int) Order::query()
-            ->where('organization_id', $orgId)
+        $grossCodMinor = (int) $ordersBase()
             ->where('status', '!=', OrderStatus::Cancelled)
             ->sum('total_minor');
+
+        $storeOrderIds = $storeId !== null
+            ? Order::query()->where('organization_id', $orgId)->where('store_id', $storeId)->select('id')
+            : null;
 
         $codHeldMinor = (int) CodLedgerEntry::query()
             ->where('organization_id', $orgId)
             ->where('entry_type', CodLedgerEntryType::CodHeld)
+            ->when($storeOrderIds !== null, static fn ($q) => $q->whereIn('order_id', $storeOrderIds))
             ->sum('amount_minor');
 
         $codReconciledMinor = (int) CodLedgerEntry::query()
             ->where('organization_id', $orgId)
             ->where('entry_type', CodLedgerEntryType::CodRemitted)
+            ->when($storeOrderIds !== null, static fn ($q) => $q->whereIn('order_id', $storeOrderIds))
             ->sum('amount_minor');
 
-        $channels = Order::query()
-            ->where('organization_id', $orgId)
+        $channels = $ordersBase()
             ->select([
                 'source',
                 DB::raw('COUNT(*) as order_count'),
@@ -88,8 +93,7 @@ class DashboardController extends Controller
             ])
             ->all();
 
-        $topWilayas = Order::query()
-            ->where('organization_id', $orgId)
+        $topWilayas = $ordersBase()
             ->whereNotNull('wilaya_name')
             ->select([
                 'wilaya_name',
@@ -107,8 +111,7 @@ class DashboardController extends Controller
             ])
             ->all();
 
-        $recentOrders = Order::query()
-            ->where('organization_id', $orgId)
+        $recentOrders = $ordersBase()
             ->latest('id')
             ->limit(6)
             ->get()
@@ -129,6 +132,7 @@ class DashboardController extends Controller
         $openFollowUpCount = FollowUpCase::query()
             ->where('organization_id', $orgId)
             ->whereIn('status', [FollowUpCaseStatus::Open, FollowUpCaseStatus::Assigned, FollowUpCaseStatus::InProgress, FollowUpCaseStatus::Scheduled])
+            ->when($storeId !== null, static fn ($q) => $q->whereHas('order', static fn ($oq) => $oq->where('store_id', $storeId)))
             ->count();
 
         $activeProductsCount = Product::query()
@@ -139,6 +143,7 @@ class DashboardController extends Controller
         $publishedLandingPagesCount = LandingPage::query()
             ->where('organization_id', $orgId)
             ->where('is_published', true)
+            ->when($storeId !== null, static fn ($q) => $q->where('store_id', $storeId))
             ->count();
 
         return Inertia::render('dashboard', [

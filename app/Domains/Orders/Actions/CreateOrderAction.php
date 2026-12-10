@@ -55,6 +55,7 @@ final class CreateOrderAction
      *     discount_minor?: int,
      *     delivery_fee_minor?: int,
      *     notes?: string|null,
+     *     metadata?: array<string, mixed>,
      *     items: list<array{product_variant_id: int, quantity: int}>
      * }  $data
      */
@@ -182,7 +183,7 @@ final class CreateOrderAction
                 'total_minor' => $totalMinor,
                 'currency_code' => $organization->default_currency_code,
                 'notes' => $data['notes'] ?? null,
-                'metadata' => [],
+                'metadata' => $data['metadata'] ?? [],
             ]);
 
             foreach ($preparedLines as $line) {

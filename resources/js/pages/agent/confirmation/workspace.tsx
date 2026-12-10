@@ -1,5 +1,14 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Clock, Headset, Phone, PhoneCall, Send } from 'lucide-react';
+import {
+    CheckCircle2,
+    Clock,
+    Headset,
+    ListChecks,
+    Phone,
+    PhoneCall,
+    PlusCircle,
+    Send,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { EmptyState } from '@/components/souknet/empty-state';
@@ -16,9 +25,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { dashboard } from '@/routes';
 import { update as updateAvailability } from '@/routes/agent/availability';
-import { workspace } from '@/routes/agent/confirmation';
+import { demoAssign, workspace } from '@/routes/agent/confirmation';
 import { store as recordAttempt } from '@/routes/agent/confirmation/attempts';
 
 type AssignedTask = {
@@ -72,12 +80,19 @@ type AgentWorkspaceProps = {
         max_active_assignments: number;
         scope: string;
     } | null;
+    stats: {
+        assigned_count: number;
+        attempts_today: number;
+        confirmed_today: number;
+        max_active_assignments: number;
+    };
     tasks: AssignedTask[];
     outcomes: Array<{ value: string; label: string }>;
 };
 
 export default function ConfirmationAgentWorkspace({
     agent,
+    stats,
     tasks,
     outcomes,
 }: AgentWorkspaceProps) {
@@ -94,11 +109,25 @@ export default function ConfirmationAgentWorkspace({
         callback_at: '',
     });
 
+    const [assigningDemo, setAssigningDemo] = useState(false);
+
     const handleAvailabilityChange = (availability: string) => {
         router.patch(
             updateAvailability().url,
             { availability },
             { preserveScroll: true },
+        );
+    };
+
+    const handleDemoAssign = () => {
+        setAssigningDemo(true);
+        router.post(
+            demoAssign().url,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setAssigningDemo(false),
+            },
         );
     };
 
@@ -128,7 +157,7 @@ export default function ConfirmationAgentWorkspace({
     return (
         <>
             <Head title="Confirmation Agent Workspace" />
-            <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-5 ">
                 <PageHeader
                     title="Confirmation Workspace"
                     description={
@@ -138,7 +167,19 @@ export default function ConfirmationAgentWorkspace({
                     }
                     actions={
                         agent ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleDemoAssign}
+                                    disabled={assigningDemo}
+                                >
+                                    <PlusCircle className="me-1.5 size-4" />
+                                    {assigningDemo
+                                        ? 'Assigning...'
+                                        : 'Pick Unconfirmed Order'}
+                                </Button>
                                 <span className="text-xs text-muted-foreground">
                                     Status:
                                 </span>
@@ -166,11 +207,77 @@ export default function ConfirmationAgentWorkspace({
                     }
                 />
 
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded border border-border bg-card p-3.5">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>Assigned Queue</span>
+                            <ListChecks className="size-4 text-muted-foreground" />
+                        </div>
+                        <div className="mt-1.5 text-xl font-semibold tabular-nums">
+                            {stats.assigned_count}
+                            {stats.max_active_assignments > 0
+                                ? ` / ${stats.max_active_assignments}`
+                                : ''}
+                        </div>
+                    </div>
+                    <div className="rounded border border-border bg-card p-3.5">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>Calls Today</span>
+                            <PhoneCall className="size-4 text-muted-foreground" />
+                        </div>
+                        <div className="mt-1.5 text-xl font-semibold tabular-nums">
+                            {stats.attempts_today}
+                        </div>
+                    </div>
+                    <div className="rounded border border-border bg-card p-3.5">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>Confirmed Today</span>
+                            <CheckCircle2 className="size-4 text-emerald-600" />
+                        </div>
+                        <div className="mt-1.5 text-xl font-semibold tabular-nums">
+                            {stats.confirmed_today}
+                        </div>
+                    </div>
+                    <div className="rounded border border-border bg-card p-3.5">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>Agent Status</span>
+                            <Headset className="size-4 text-muted-foreground" />
+                        </div>
+                        <div className="mt-1.5">
+                            <StatusBadge
+                                label={agent?.availability ?? 'unassigned'}
+                                tone={
+                                    agent?.availability === 'available'
+                                        ? 'success'
+                                        : agent?.availability === 'busy'
+                                            ? 'warning'
+                                            : 'neutral'
+                                }
+                            />
+                        </div>
+                    </div>
+                </div>
+
                 {activeTask === null ? (
                     <EmptyState
                         icon={Headset}
                         title="No confirmation tasks assigned"
                         description="Stay set to Available to receive orders automatically from the fair-assignment queue."
+                        action={
+                            agent ? (
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    onClick={handleDemoAssign}
+                                    disabled={assigningDemo}
+                                >
+                                    <PlusCircle className="me-1.5 size-4" />
+                                    {assigningDemo
+                                        ? 'Assigning...'
+                                        : 'Pick Unconfirmed Order'}
+                                </Button>
+                            ) : undefined
+                        }
                     />
                 ) : (
                     <div className="grid gap-5 lg:grid-cols-12">
@@ -190,11 +297,10 @@ export default function ConfirmationAgentWorkspace({
                                             onClick={() =>
                                                 setSelectedUlid(task.ulid)
                                             }
-                                            className={`w-full rounded border p-3 text-start transition-colors ${
-                                                isSelected
-                                                    ? 'border-primary bg-accent/50'
-                                                    : 'border-border bg-card hover:bg-secondary/40'
-                                            }`}
+                                            className={`w-full rounded border p-3 text-start transition-colors ${isSelected
+                                                ? 'border-primary bg-accent/50'
+                                                : 'border-border bg-card hover:bg-secondary/40'
+                                                }`}
                                         >
                                             <div className="flex items-center justify-between gap-2">
                                                 <span
@@ -340,24 +446,24 @@ export default function ConfirmationAgentWorkspace({
 
                                 {attemptForm.data.outcome ===
                                     'callback_requested' && (
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="callback_at">
-                                            Callback Date & Time
-                                        </Label>
-                                        <Input
-                                            id="callback_at"
-                                            type="datetime-local"
-                                            dir="ltr"
-                                            value={attemptForm.data.callback_at}
-                                            onChange={(e) =>
-                                                attemptForm.setData(
-                                                    'callback_at',
-                                                    e.target.value,
-                                                )
-                                            }
-                                        />
-                                    </div>
-                                )}
+                                        <div className="space-y-1.5">
+                                            <Label htmlFor="callback_at">
+                                                Callback Date & Time
+                                            </Label>
+                                            <Input
+                                                id="callback_at"
+                                                type="datetime-local"
+                                                dir="ltr"
+                                                value={attemptForm.data.callback_at}
+                                                onChange={(e) =>
+                                                    attemptForm.setData(
+                                                        'callback_at',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                    )}
 
                                 <div className="space-y-1.5">
                                     <Label htmlFor="notes">Call Notes</Label>
@@ -453,7 +559,7 @@ export default function ConfirmationAgentWorkspace({
 
 ConfirmationAgentWorkspace.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
+        { title: 'Agent Portal', href: workspace() },
         { title: 'Confirmation Workspace', href: workspace() },
     ],
 };

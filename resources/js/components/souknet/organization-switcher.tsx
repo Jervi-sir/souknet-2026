@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Building2, Check, ChevronsUpDown, Plus } from 'lucide-react';
+import { Building2, Check, ChevronsUpDown, Plus, Settings } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SidebarMenuButton } from '@/components/ui/sidebar';
 import { onboarding, switchMethod } from '@/routes/organizations';
+import { edit as settingsEdit } from '@/routes/organizations/settings';
 
 export function OrganizationSwitcher() {
     const { tenancy } = usePage().props;
@@ -83,6 +84,17 @@ export function OrganizationSwitcher() {
                     ))
                 )}
                 <DropdownMenuSeparator />
+                {current && (
+                    <DropdownMenuItem asChild>
+                        <Link
+                            href={settingsEdit().url}
+                            className="flex items-center gap-2 font-medium"
+                        >
+                            <Settings className="size-4" />
+                            <span>Organization Settings</span>
+                        </Link>
+                    </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
                     <Link
                         href={onboarding().url}

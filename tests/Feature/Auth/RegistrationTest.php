@@ -1,10 +1,8 @@
 <?php
 
-use Laravel\Fortify\Features;
+declare(strict_types=1);
 
-beforeEach(function () {
-    $this->skipUnlessFortifyHas(Features::registration());
-});
+use App\Models\User;
 
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
@@ -12,7 +10,7 @@ test('registration screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('new users can register', function () {
+test('new users can register and are auto-verified', function () {
     $response = $this->post(route('register.store'), [
         'name' => 'Test User',
         'email' => 'test@example.com',
@@ -22,4 +20,7 @@ test('new users can register', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+
+    $user = User::query()->where('email', 'test@example.com')->firstOrFail();
+    expect($user->hasVerifiedEmail())->toBeTrue();
 });

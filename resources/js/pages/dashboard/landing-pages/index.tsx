@@ -52,11 +52,11 @@ export default function LandingPagesIndex({
         event.preventDefault();
         const promoMinor = form.data.promo_price_dzd
             ? Math.max(
-                  0,
-                  Math.round(
-                      Number.parseFloat(form.data.promo_price_dzd) * 100,
-                  ),
-              )
+                0,
+                Math.round(
+                    Number.parseFloat(form.data.promo_price_dzd) * 100,
+                ),
+            )
             : null;
 
         form.transform((data) => ({
@@ -78,7 +78,7 @@ export default function LandingPagesIndex({
     return (
         <>
             <Head title="Landing Pages" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Campaign Landing Pages"
                     description="Create focused single-product COD pages for social ads with UTM attribution feeding your central Orders."

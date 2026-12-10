@@ -26,7 +26,7 @@ export default function AdminAuditLogs({ logs }: AdminAuditLogsProps) {
     return (
         <>
             <Head title="Audit Logs — Platform Admin" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Security & Governance Audit Logs"
                     description="Immutable append-only record of sensitive organization and platform-admin mutations."

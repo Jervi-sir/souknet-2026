@@ -3,26 +3,26 @@ import {
     AlertTriangle,
     Banknote,
     Boxes,
-    Building2,
     CreditCard,
-    Headset,
     LayoutGrid,
-    LifeBuoy,
     Megaphone,
     Package,
+    Palette,
     PhoneCall,
-    Shield,
+    Plug,
+    Plus,
+    Settings,
     ShoppingBag,
-    ShoppingCart,
     Store,
     Truck,
     UserRound,
-    Users,
 } from 'lucide-react';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { LanguageSwitcher } from '@/components/souknet/language-switcher';
 import { OrganizationSwitcher } from '@/components/souknet/organization-switcher';
+import { StoreSwitcher } from '@/components/souknet/store-switcher';
+import { WorkspaceModeSwitch } from '@/components/souknet/workspace-mode-switch';
 import {
     Sidebar,
     SidebarContent,
@@ -32,32 +32,30 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import { overview as adminOverview } from '@/routes/admin';
-import { workspace as agentConfirmationWorkspace } from '@/routes/agent/confirmation';
-import { workspace as agentFollowupWorkspace } from '@/routes/agent/followup';
-import { index as directoryIndex } from '@/routes/directory';
 import { index as billingIndex } from '@/routes/dashboard/billing';
-import { edit as businessProfileEdit } from '@/routes/dashboard/business-profile';
 import { index as confirmationIndex } from '@/routes/dashboard/confirmation';
 import { index as customersIndex } from '@/routes/dashboard/customers';
 import { index as deliveryIndex } from '@/routes/dashboard/delivery';
 import { index as financeIndex } from '@/routes/dashboard/finance';
 import { index as followupIndex } from '@/routes/dashboard/followup';
+import { index as integrationsIndex } from '@/routes/dashboard/integrations';
 import { index as inventoryIndex } from '@/routes/dashboard/inventory';
 import { index as landingPagesIndex } from '@/routes/dashboard/landing-pages';
 import { index as ordersIndex } from '@/routes/dashboard/orders';
 import { index as productsIndex } from '@/routes/dashboard/products';
-import { index as storesIndex } from '@/routes/dashboard/stores';
-import { index as marketplaceIndex } from '@/routes/marketplace';
-import { index as membersIndex } from '@/routes/organizations/members';
-import { edit as settingsEdit } from '@/routes/organizations/settings';
+import { index as storefrontBuilderIndex } from '@/routes/dashboard/storefront-builder';
+import {
+    create as storesCreate,
+    settings as storeSettings,
+} from '@/routes/dashboard/stores';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { auth, tenancy } = usePage().props;
+    const { tenancy } = usePage().props;
     const hasOrg = tenancy.currentOrganization !== null;
+    const currentStore = tenancy.currentStore;
 
-    const mainNavItems: NavItem[] = [
+    const storeNavItems: NavItem[] = [
         {
             title: 'Dashboard',
             href: dashboard(),
@@ -86,87 +84,62 @@ export function AppSidebar() {
                       icon: AlertTriangle,
                   },
                   {
-                      title: 'Finance',
-                      href: financeIndex(),
-                      icon: Banknote,
-                  },
-                  {
-                      title: 'Billing',
-                      href: billingIndex(),
-                      icon: CreditCard,
-                  },
-                  {
-                      title: 'Products',
-                      href: productsIndex(),
-                      icon: Package,
-                  },
-                  {
-                      title: 'Inventory',
-                      href: inventoryIndex(),
-                      icon: Boxes,
-                  },
-                  {
-                      title: 'Customers',
-                      href: customersIndex(),
-                      icon: UserRound,
-                  },
-                  {
-                      title: 'Stores',
-                      href: storesIndex(),
-                      icon: Store,
-                  },
-                  {
                       title: 'Landing Pages',
                       href: landingPagesIndex(),
                       icon: Megaphone,
                   },
                   {
-                      title: 'Business Profile',
-                      href: businessProfileEdit(),
-                      icon: Building2,
+                      title: 'Integrations',
+                      href: integrationsIndex(),
+                      icon: Plug,
                   },
                   {
-                      title: 'Team Members',
-                      href: membersIndex(),
-                      icon: Users,
+                      title: 'Storefront Builder',
+                      href: storefrontBuilderIndex(),
+                      icon: Palette,
                   },
-                  {
-                      title: 'Organization',
-                      href: settingsEdit(),
-                      icon: Building2,
-                  },
-              ]
-            : []),
-        {
-            title: 'Public Directory',
-            href: directoryIndex(),
-            icon: Store,
-        },
-        {
-            title: 'Marketplace',
-            href: marketplaceIndex(),
-            icon: ShoppingCart,
-        },
-        {
-            title: 'Confirmation Agent',
-            href: agentConfirmationWorkspace(),
-            icon: Headset,
-        },
-        {
-            title: 'Follow-Up Agent',
-            href: agentFollowupWorkspace(),
-            icon: LifeBuoy,
-        },
-        ...(auth.isPlatformStaff
-            ? [
-                  {
-                      title: 'Platform Admin',
-                      href: adminOverview(),
-                      icon: Shield,
-                  },
+                  ...(currentStore
+                      ? [
+                            {
+                                title: 'Store Settings',
+                                href: storeSettings(currentStore.ulid),
+                                icon: Settings,
+                            },
+                        ]
+                      : []),
               ]
             : []),
     ];
+
+    const catalogAndFinanceItems: NavItem[] = hasOrg
+        ? [
+              {
+                  title: 'Products',
+                  href: productsIndex(),
+                  icon: Package,
+              },
+              {
+                  title: 'Inventory',
+                  href: inventoryIndex(),
+                  icon: Boxes,
+              },
+              {
+                  title: 'Customers',
+                  href: customersIndex(),
+                  icon: UserRound,
+              },
+              {
+                  title: 'Finance',
+                  href: financeIndex(),
+                  icon: Banknote,
+              },
+              {
+                  title: 'Billing',
+                  href: billingIndex(),
+                  icon: CreditCard,
+              },
+          ]
+        : [];
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -175,11 +148,49 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <OrganizationSwitcher />
                     </SidebarMenuItem>
+
+                    {hasOrg && (
+                        <SidebarMenuItem className="mt-1 group-data-[collapsible=icon]:hidden">
+                            <WorkspaceModeSwitch mode="store" />
+                        </SidebarMenuItem>
+                    )}
+
+                    {hasOrg && (
+                        <SidebarMenuItem className="mt-1">
+                            <StoreSwitcher />
+                        </SidebarMenuItem>
+                    )}
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
-                <NavMain items={mainNavItems} />
+            <SidebarContent className="gap-3">
+                {currentStore ? (
+                    <>
+                        <NavMain
+                            label={`Store · ${currentStore.name}`}
+                            items={storeNavItems}
+                        />
+                        {catalogAndFinanceItems.length > 0 && (
+                            <NavMain
+                                label="Catalog & Finance"
+                                items={catalogAndFinanceItems}
+                            />
+                        )}
+                    </>
+                ) : (
+                    hasOrg && (
+                        <NavMain
+                            label="Store"
+                            items={[
+                                {
+                                    title: 'Add New Store',
+                                    href: storesCreate(),
+                                    icon: Plus,
+                                },
+                            ]}
+                        />
+                    )
+                )}
             </SidebarContent>
 
             <SidebarFooter>

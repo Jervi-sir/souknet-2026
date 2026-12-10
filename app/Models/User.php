@@ -2,7 +2,11 @@
 
 namespace App\Models;
 
+use App\Domains\Agents\Enums\OperationalDepartment;
+use App\Domains\Agents\Models\Agent;
+use App\Domains\Customers\Support\AlgerianPhoneNormalizer;
 use App\Domains\Organizations\Enums\MembershipStatus;
+use App\Domains\Organizations\Enums\OrganizationRole;
 use App\Domains\Organizations\Models\Organization;
 use App\Domains\Organizations\Models\OrganizationMembership;
 use App\Domains\Platform\Models\PlatformRoleAssignment;
@@ -24,6 +28,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $phone
+ * @property string|null $normalized_phone
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -33,12 +39,23 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'normalized_phone', 'password', 'email_verified_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    protected static function booted(): void
+    {
+        static::saving(static function (self $user): void {
+            if ($user->phone !== null && trim($user->phone) !== '') {
+                $user->normalized_phone = AlgerianPhoneNormalizer::normalize($user->phone);
+            } else {
+                $user->normalized_phone = null;
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -116,5 +133,68 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         }
 
         return false;
+    }
+
+    /**
+     * @return HasMany<Agent, $this>
+     */
+    public function agentProfiles(): HasMany
+    {
+        return $this->hasMany(Agent::class);
+    }
+
+    public function isConfirmationAgent(): bool
+    {
+        return $this->agentProfiles()
+            ->where('is_active', true)
+            ->get()
+            ->contains(static fn (Agent $agent): bool => $agent->belongsToDepartment(OperationalDepartment::Confirmation));
+    }
+
+    public function isFollowupAgent(): bool
+    {
+        return $this->agentProfiles()
+            ->where('is_active', true)
+            ->get()
+            ->contains(static fn (Agent $agent): bool => $agent->belongsToDepartment(OperationalDepartment::Followup));
+    }
+
+    public function isDedicatedConfirmationAgent(): bool
+    {
+        if (! $this->isConfirmationAgent() || $this->isPlatformStaff()) {
+            return false;
+        }
+
+        $managementRoles = [
+            OrganizationRole::Owner,
+            OrganizationRole::Admin,
+            OrganizationRole::StoreManager,
+        ];
+
+        $hasManagementRole = $this->memberships()
+            ->where('status', MembershipStatus::Active)
+            ->whereIn('role', $managementRoles)
+            ->exists();
+
+        return ! $hasManagementRole;
+    }
+
+    public function isCustomerOnly(): bool
+    {
+        if ($this->normalized_phone === null || $this->normalized_phone === '') {
+            return false;
+        }
+
+        if ($this->isPlatformStaff()) {
+            return false;
+        }
+
+        if ($this->agentProfiles()->where('is_active', true)->exists()) {
+            return false;
+        }
+
+        return ! $this->memberships()
+            ->where('status', MembershipStatus::Active)
+            ->exists();
     }
 }

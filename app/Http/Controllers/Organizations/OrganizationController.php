@@ -16,7 +16,9 @@ use App\Http\Requests\Organizations\StoreOrganizationRequest;
 use App\Http\Requests\Organizations\SwitchOrganizationRequest;
 use App\Http\Requests\Organizations\UpdateOrganizationRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,6 +42,13 @@ class OrganizationController extends Controller
         $organization = $createOrganization->execute($user, $validated);
 
         $request->session()->put(TenantContext::SESSION_KEY, $organization->id);
+        $request->session()->forget(TenantContext::STORE_SESSION_KEY);
+
+        if ($request->input('redirect_to') === 'getting_started') {
+            return redirect()
+                ->route('dashboard.getting-started')
+                ->with('status', 'Organization created. Now launch your first store!');
+        }
 
         return redirect()
             ->route('dashboard')
@@ -70,6 +79,7 @@ class OrganizationController extends Controller
         abort_unless($hasActiveMembership, 403);
 
         $request->session()->put(TenantContext::SESSION_KEY, $organization->id);
+        $request->session()->forget(TenantContext::STORE_SESSION_KEY);
 
         return redirect()
             ->route('dashboard')
@@ -90,6 +100,7 @@ class OrganizationController extends Controller
                 'default_locale' => $organization->default_locale,
                 'timezone' => $organization->timezone,
                 'status' => $organization->status->value,
+                'logo_url' => $organization->logoUrl(),
             ],
             'canUpdate' => Gate::allows('update', $organization),
         ]);
@@ -103,10 +114,35 @@ class OrganizationController extends Controller
         $organization = $tenantContext->organizationOrFail();
         Gate::authorize('update', $organization);
 
-        /** @var array{name: string, slug: string, default_locale: string, timezone: string} $validated */
+        /** @var array{name: string, slug: string, default_locale: string, timezone: string, remove_logo?: bool} $validated */
         $validated = $request->validated();
 
-        $organization->update($validated);
+        $settings = $organization->settings;
+        $currentLogoPath = is_string($settings['logo_path'] ?? null) ? $settings['logo_path'] : null;
+        $logoFile = $request->file('logo');
+
+        if ($logoFile instanceof UploadedFile) {
+            $newPath = $logoFile->store("organizations/{$organization->id}", 'public');
+            if ($newPath !== false) {
+                if ($currentLogoPath !== null && $currentLogoPath !== '') {
+                    Storage::disk('public')->delete($currentLogoPath);
+                }
+                $settings['logo_path'] = $newPath;
+            }
+        } elseif (($validated['remove_logo'] ?? false) === true) {
+            if ($currentLogoPath !== null && $currentLogoPath !== '') {
+                Storage::disk('public')->delete($currentLogoPath);
+            }
+            unset($settings['logo_path']);
+        }
+
+        $organization->update([
+            'name' => $validated['name'],
+            'slug' => $validated['slug'],
+            'default_locale' => $validated['default_locale'],
+            'timezone' => $validated['timezone'],
+            'settings' => $settings,
+        ]);
 
         $auditLogger->record(
             action: 'organization.updated',

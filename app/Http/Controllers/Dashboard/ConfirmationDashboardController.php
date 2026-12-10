@@ -37,9 +37,12 @@ class ConfirmationDashboardController extends Controller
             ? $organization->settings['confirmation']
             : [];
 
+        $storeId = $tenantContext->storeId();
+
         $tasks = ConfirmationTask::query()
             ->with(['order:id,ulid,reference,customer_name,customer_phone,total_minor,currency_code', 'activeAssignment.agent.user:id,name'])
             ->where('organization_id', $organization->id)
+            ->when($storeId !== null, static fn ($q) => $q->whereHas('order', static fn ($oq) => $oq->where('store_id', $storeId)))
             ->orderByDesc('priority')
             ->orderByDesc('id')
             ->limit(100)

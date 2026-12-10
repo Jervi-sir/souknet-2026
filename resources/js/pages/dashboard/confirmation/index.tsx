@@ -116,7 +116,7 @@ export default function ConfirmationDashboard({
     return (
         <>
             <Head title="Confirmation Queue" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Confirmation Department"
                     description="Configure order confirmation mode, manage agents, and monitor fair assignment queues."
@@ -287,7 +287,7 @@ export default function ConfirmationDashboard({
                                                 label={agent.availability}
                                                 tone={
                                                     agent.availability ===
-                                                    'available'
+                                                        'available'
                                                         ? 'success'
                                                         : 'neutral'
                                                 }
@@ -367,11 +367,11 @@ export default function ConfirmationDashboard({
                                                     task.status === 'confirmed'
                                                         ? 'success'
                                                         : task.status ===
-                                                                'rejected' ||
+                                                            'rejected' ||
                                                             task.status ===
-                                                                'exhausted'
-                                                          ? 'destructive'
-                                                          : 'info'
+                                                            'exhausted'
+                                                            ? 'destructive'
+                                                            : 'info'
                                                 }
                                             />
                                         </td>

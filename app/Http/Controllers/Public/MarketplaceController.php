@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domains\Businesses\Models\BusinessProfile;
 use App\Domains\Catalogs\Models\Wilaya;
 use App\Domains\Inventory\Exceptions\InsufficientStockException;
 use App\Domains\Orders\Actions\CreateOrderAction;
@@ -14,6 +15,8 @@ use App\Domains\Organizations\Enums\OrganizationStatus;
 use App\Domains\Products\Enums\ProductStatus;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductVariant;
+use App\Domains\Stores\Enums\StoreStatus;
+use App\Domains\Stores\Models\Store;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,9 +33,11 @@ class MarketplaceController extends Controller
     {
         $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
         $sort = is_string($request->query('sort')) ? $request->query('sort') : 'newest';
+        $inStockOnly = $request->boolean('in_stock');
+        $merchantFilter = is_string($request->query('merchant')) ? trim($request->query('merchant')) : '';
 
-        $products = Product::query()
-            ->with(['organization:id,name', 'variants.inventoryItem'])
+        $allPublished = Product::query()
+            ->with(['organization:id,name,slug', 'variants.inventoryItem'])
             ->where('status', ProductStatus::Active)
             ->where('is_marketplace_published', true)
             ->whereHas('organization', static fn ($q) => $q->where('status', OrganizationStatus::Active))
@@ -42,9 +47,28 @@ class MarketplaceController extends Controller
                         ->orWhere('description', 'ilike', "%{$search}%");
                 });
             })
+            ->when($merchantFilter !== '', static function ($q) use ($merchantFilter): void {
+                $q->whereHas('organization', static fn ($orgQ) => $orgQ->where('slug', $merchantFilter));
+            })
             ->orderByDesc('id')
             ->limit(60)
+            ->get();
+
+        $merchants = Product::query()
+            ->with('organization:id,name,slug')
+            ->where('status', ProductStatus::Active)
+            ->where('is_marketplace_published', true)
+            ->whereHas('organization', static fn ($q) => $q->where('status', OrganizationStatus::Active))
             ->get()
+            ->pluck('organization')
+            ->filter()
+            ->unique('id')
+            ->sortBy('name')
+            ->values()
+            ->map(static fn ($org): array => ['slug' => $org->slug, 'name' => $org->name])
+            ->all();
+
+        $products = $allPublished
             ->map(static function (Product $p): array {
                 $variant = $p->variants->firstWhere('is_default', true) ?? $p->variants->first();
                 $available = $variant?->inventoryItem?->availableQty() ?? 0;
@@ -53,12 +77,18 @@ class MarketplaceController extends Controller
                     'ulid' => $p->ulid,
                     'name' => $p->name,
                     'description' => $p->description,
+                    'image_url' => $p->imageUrl(),
                     'merchant_name' => $p->organization->name ?? '',
+                    'merchant_slug' => $p->organization->slug ?? '',
                     'price_minor' => $variant->price_minor ?? 0,
                     'currency_code' => $variant->currency_code ?? 'DZD',
                     'in_stock' => ! $p->track_inventory || $p->allow_overselling || $available > 0,
                 ];
             });
+
+        if ($inStockOnly) {
+            $products = $products->filter(static fn (array $item): bool => $item['in_stock'])->values();
+        }
 
         if ($sort === 'price_asc') {
             $products = $products->sortBy('price_minor')->values();
@@ -68,7 +98,13 @@ class MarketplaceController extends Controller
 
         return Inertia::render('marketplace/index', [
             'products' => $products->all(),
-            'filters' => ['q' => $search, 'sort' => $sort],
+            'merchants' => $merchants,
+            'filters' => [
+                'q' => $search,
+                'sort' => $sort,
+                'in_stock' => $inStockOnly,
+                'merchant' => $merchantFilter,
+            ],
         ]);
     }
 
@@ -84,10 +120,48 @@ class MarketplaceController extends Controller
             ->map(static fn (ProductVariant $v): array => [
                 'id' => $v->id,
                 'name' => $v->name,
+                'sku' => $v->sku,
                 'price_minor' => $v->price_minor,
                 'currency_code' => $v->currency_code,
                 'available_qty' => $v->inventoryItem?->availableQty() ?? 0,
             ])
+            ->all();
+
+        $businessProfile = BusinessProfile::query()
+            ->where('organization_id', $product->organization_id)
+            ->where('is_published', true)
+            ->first(['slug', 'verification_status', 'verified_at']);
+
+        $publicStore = Store::query()
+            ->where('organization_id', $product->organization_id)
+            ->where('status', StoreStatus::Active)
+            ->where('is_published', true)
+            ->first(['subdomain']);
+
+        $suggestions = Product::query()
+            ->with(['organization:id,name', 'variants.inventoryItem'])
+            ->whereKeyNot($product->id)
+            ->where('status', ProductStatus::Active)
+            ->where('is_marketplace_published', true)
+            ->whereHas('organization', static fn ($q) => $q->where('status', OrganizationStatus::Active))
+            ->orderByRaw('CASE WHEN organization_id = ? THEN 0 ELSE 1 END', [$product->organization_id])
+            ->orderByDesc('id')
+            ->limit(4)
+            ->get()
+            ->map(static function (Product $p): array {
+                $variant = $p->variants->firstWhere('is_default', true) ?? $p->variants->first();
+                $available = $variant?->inventoryItem?->availableQty() ?? 0;
+
+                return [
+                    'ulid' => $p->ulid,
+                    'name' => $p->name,
+                    'image_url' => $p->imageUrl(),
+                    'merchant_name' => $p->organization->name ?? '',
+                    'price_minor' => $variant->price_minor ?? 0,
+                    'currency_code' => $variant->currency_code ?? 'DZD',
+                    'in_stock' => ! $p->track_inventory || $p->allow_overselling || $available > 0,
+                ];
+            })
             ->all();
 
         $wilayas = Wilaya::query()
@@ -102,9 +176,16 @@ class MarketplaceController extends Controller
                 'ulid' => $product->ulid,
                 'name' => $product->name,
                 'description' => $product->description,
+                'image_url' => $product->imageUrl(),
+                'track_inventory' => $product->track_inventory,
+                'allow_overselling' => $product->allow_overselling,
                 'merchant_name' => $product->organization->name,
+                'merchant_business_slug' => $businessProfile?->slug,
+                'merchant_is_verified' => $businessProfile?->isVerified() ?? false,
+                'merchant_store_subdomain' => $publicStore?->subdomain,
                 'variants' => $variants,
             ],
+            'suggestions' => $suggestions,
             'wilayas' => $wilayas,
         ]);
     }

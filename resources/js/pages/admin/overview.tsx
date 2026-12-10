@@ -44,7 +44,7 @@ export default function AdminOverview({
     return (
         <>
             <Head title="Platform Administration" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Platform Administration"
                     description="Audited platform-level governance across tenants, public listings, and Souknet shared agent pools."

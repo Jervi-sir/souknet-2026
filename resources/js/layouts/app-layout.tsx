@@ -10,7 +10,7 @@ export default function AppLayout({
 }) {
     return (
         <AppLayoutTemplate breadcrumbs={breadcrumbs}>
-            {children}
+            <div className="p-4 md:p-4">{children}</div>
         </AppLayoutTemplate>
     );
 }

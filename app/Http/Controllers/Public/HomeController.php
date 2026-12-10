@@ -11,9 +11,9 @@ use App\Domains\Organizations\Enums\OrganizationStatus;
 use App\Domains\Products\Enums\ProductStatus;
 use App\Domains\Products\Models\Product;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
-use Laravel\Fortify\Features;
 
 /**
  * Editorial Souknet homepage with live, factual ecosystem metrics and featured listings.
@@ -75,7 +75,7 @@ class HomeController extends Controller
             ->all();
 
         return Inertia::render('welcome', [
-            'canRegister' => Features::enabled(Features::registration()),
+            'canRegister' => Route::has('register'),
             'stats' => [
                 'wilayas_count' => $wilayasCount > 0 ? $wilayasCount : 58,
                 'businesses_count' => $businessesCount,

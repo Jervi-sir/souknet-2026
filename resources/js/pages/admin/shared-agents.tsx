@@ -54,7 +54,7 @@ export default function AdminSharedAgents({ agents }: AdminSharedAgentsProps) {
     return (
         <>
             <Head title="Shared Agents — Platform Admin" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Souknet Global Shared Agents"
                     description="Manage platform-operated confirmation & follow-up agents serving organizations via fair round-robin."
@@ -193,7 +193,7 @@ export default function AdminSharedAgents({ agents }: AdminSharedAgentsProps) {
                                                 label={agent.availability}
                                                 tone={
                                                     agent.availability ===
-                                                    'available'
+                                                        'available'
                                                         ? 'success'
                                                         : 'neutral'
                                                 }

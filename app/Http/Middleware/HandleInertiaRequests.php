@@ -6,6 +6,7 @@ use App\Domains\Authorization\Support\TenantContext;
 use App\Domains\Organizations\Enums\MembershipStatus;
 use App\Domains\Organizations\Enums\OrganizationStatus;
 use App\Domains\Organizations\Models\OrganizationMembership;
+use App\Domains\Stores\Models\Store;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
@@ -46,11 +47,15 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'isLocal' => app()->isLocal(),
             'locale' => $locale,
             'dir' => in_array($locale, HandleLocale::RTL_LOCALES, true) ? 'rtl' : 'ltr',
             'auth' => [
                 'user' => $user,
                 'isPlatformStaff' => $user !== null && $user->isPlatformStaff(),
+                'isConfirmationAgent' => $user !== null && $user->isConfirmationAgent(),
+                'isFollowupAgent' => $user !== null && $user->isFollowupAgent(),
+                'isCustomerOnly' => $user !== null && $user->isCustomerOnly(),
             ],
             'tenancy' => static function () use ($request): array {
                 $user = $request->user();
@@ -77,6 +82,22 @@ class HandleInertiaRequests extends Middleware
 
                 $currentOrganization = $tenantContext->organization();
                 $currentMembership = $tenantContext->membership();
+                $currentStore = $tenantContext->store();
+
+                $stores = [];
+                if ($currentOrganization !== null) {
+                    $stores = Store::query()
+                        ->where('organization_id', $currentOrganization->id)
+                        ->orderBy('id')
+                        ->get(['ulid', 'name', 'subdomain', 'is_published'])
+                        ->map(static fn (Store $store): array => [
+                            'ulid' => $store->ulid,
+                            'name' => $store->name,
+                            'subdomain' => $store->subdomain,
+                            'is_published' => $store->is_published,
+                        ])
+                        ->all();
+                }
 
                 return [
                     'currentOrganization' => $currentOrganization !== null ? [
@@ -89,6 +110,13 @@ class HandleInertiaRequests extends Middleware
                         'role_label' => $currentMembership?->role->label(),
                     ] : null,
                     'organizations' => $organizations,
+                    'currentStore' => $currentStore !== null ? [
+                        'ulid' => $currentStore->ulid,
+                        'name' => $currentStore->name,
+                        'subdomain' => $currentStore->subdomain,
+                        'is_published' => $currentStore->is_published,
+                    ] : null,
+                    'stores' => $stores,
                 ];
             },
             'notifications' => static function () use ($request): array {

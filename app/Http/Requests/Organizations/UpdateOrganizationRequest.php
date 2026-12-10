@@ -37,6 +37,8 @@ class UpdateOrganizationRequest extends FormRequest
             ],
             'default_locale' => ['required', 'string', Rule::in(HandleLocale::SUPPORTED_LOCALES)],
             'timezone' => ['required', 'string', 'timezone:all'],
+            'logo' => ['nullable', 'image', 'max:2048'],
+            'remove_logo' => ['sometimes', 'boolean'],
         ];
     }
 }

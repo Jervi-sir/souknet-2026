@@ -70,7 +70,7 @@ export default function FollowUpDashboard({
     return (
         <>
             <Head title="Follow-Up Cases" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Follow-Up Department"
                     description="Exception-triggered delivery & operational cases. Resolving a case never mutates authoritative shipment status."
@@ -238,7 +238,7 @@ export default function FollowUpDashboard({
                                                 label={c.status}
                                                 tone={
                                                     c.status === 'resolved' ||
-                                                    c.status === 'closed'
+                                                        c.status === 'closed'
                                                         ? 'success'
                                                         : 'warning'
                                                 }

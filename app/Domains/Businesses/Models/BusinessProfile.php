@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -32,6 +33,8 @@ use Illuminate\Support\Str;
  * @property string|null $email
  * @property string|null $website_url
  * @property string|null $address_line
+ * @property string|null $logo_path
+ * @property string|null $cover_path
  * @property array<string, mixed> $opening_hours
  * @property array<string, mixed> $social_links
  * @property bool $is_published
@@ -52,6 +55,8 @@ use Illuminate\Support\Str;
     'email',
     'website_url',
     'address_line',
+    'logo_path',
+    'cover_path',
     'opening_hours',
     'social_links',
     'is_published',
@@ -91,6 +96,16 @@ class BusinessProfile extends Model
     public function isVerified(): bool
     {
         return $this->verification_status === VerificationStatus::Verified && $this->verified_at !== null;
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path !== null ? Storage::disk('public')->url($this->logo_path) : null;
+    }
+
+    public function coverUrl(): ?string
+    {
+        return $this->cover_path !== null ? Storage::disk('public')->url($this->cover_path) : null;
     }
 
     /**

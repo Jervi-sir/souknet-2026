@@ -1,5 +1,14 @@
-import { Head, useForm } from '@inertiajs/react';
-import { LifeBuoy, Phone, Send, Truck } from 'lucide-react';
+import { Head, router, useForm } from '@inertiajs/react';
+import {
+    CheckCircle2,
+    LifeBuoy,
+    ListChecks,
+    Phone,
+    PhoneCall,
+    PlusCircle,
+    Send,
+    Truck,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { EmptyState } from '@/components/souknet/empty-state';
 import { MoneyDisplay } from '@/components/souknet/money-display';
@@ -15,8 +24,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { dashboard } from '@/routes';
-import { workspace } from '@/routes/agent/followup';
+import { update as updateAvailability } from '@/routes/agent/availability';
+import { demoAssign, workspace } from '@/routes/agent/followup';
 import { store as recordAttempt } from '@/routes/agent/followup/attempts';
 
 type AssignedFollowUpCase = {
@@ -57,17 +66,32 @@ type AssignedFollowUpCase = {
 };
 
 type FollowUpWorkspaceProps = {
+    agent: {
+        ulid: string;
+        availability: string;
+        max_active_assignments: number;
+        scope: string;
+    } | null;
+    stats: {
+        assigned_count: number;
+        attempts_today: number;
+        resolved_today: number;
+        max_active_assignments: number;
+    };
     cases: AssignedFollowUpCase[];
     outcomes: Array<{ value: string; label: string }>;
 };
 
 export default function FollowUpAgentWorkspace({
+    agent,
+    stats,
     cases,
     outcomes,
 }: FollowUpWorkspaceProps) {
     const [selectedUlid, setSelectedUlid] = useState<string | null>(
         cases[0]?.ulid ?? null,
     );
+    const [assigningDemo, setAssigningDemo] = useState(false);
     const activeCase =
         cases.find((c) => c.ulid === selectedUlid) ?? cases[0] ?? null;
 
@@ -76,6 +100,26 @@ export default function FollowUpAgentWorkspace({
         outcome: 'redelivery_scheduled',
         notes: '',
     });
+
+    const handleAvailabilityChange = (availability: string) => {
+        router.patch(
+            updateAvailability().url,
+            { availability },
+            { preserveScroll: true },
+        );
+    };
+
+    const handleDemoAssign = () => {
+        setAssigningDemo(true);
+        router.post(
+            demoAssign().url,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setAssigningDemo(false),
+            },
+        );
+    };
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -90,17 +134,127 @@ export default function FollowUpAgentWorkspace({
     return (
         <>
             <Head title="Follow-Up Agent Workspace" />
-            <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-5 ">
                 <PageHeader
                     title="Follow-Up Workspace"
-                    description={`Assigned exception cases (${cases.length}). Contact customers or carriers to resolve delivery issues.`}
+                    description={
+                        agent
+                            ? `Assigned exception cases (${cases.length}/${agent.max_active_assignments}) · Scope: ${agent.scope}`
+                            : 'Contact customers or carriers to resolve delivery issues.'
+                    }
+                    actions={
+                        agent ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleDemoAssign}
+                                    disabled={assigningDemo}
+                                >
+                                    <PlusCircle className="me-1.5 size-4" />
+                                    {assigningDemo
+                                        ? 'Assigning...'
+                                        : 'Pick Unresolved Case'}
+                                </Button>
+                                <span className="text-xs text-muted-foreground">
+                                    Status:
+                                </span>
+                                <Select
+                                    value={agent.availability}
+                                    onValueChange={handleAvailabilityChange}
+                                >
+                                    <SelectTrigger className="h-8 w-36">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="available">
+                                            Available
+                                        </SelectItem>
+                                        <SelectItem value="busy">
+                                            Busy
+                                        </SelectItem>
+                                        <SelectItem value="offline">
+                                            Offline (Release)
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        ) : null
+                    }
                 />
+
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded border border-border bg-card p-3.5">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>Assigned Cases</span>
+                            <ListChecks className="size-4 text-muted-foreground" />
+                        </div>
+                        <div className="mt-1.5 text-xl font-semibold tabular-nums">
+                            {stats.assigned_count}
+                            {stats.max_active_assignments > 0
+                                ? ` / ${stats.max_active_assignments}`
+                                : ''}
+                        </div>
+                    </div>
+                    <div className="rounded border border-border bg-card p-3.5">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>Attempts Today</span>
+                            <PhoneCall className="size-4 text-muted-foreground" />
+                        </div>
+                        <div className="mt-1.5 text-xl font-semibold tabular-nums">
+                            {stats.attempts_today}
+                        </div>
+                    </div>
+                    <div className="rounded border border-border bg-card p-3.5">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>Resolved Today</span>
+                            <CheckCircle2 className="size-4 text-emerald-600" />
+                        </div>
+                        <div className="mt-1.5 text-xl font-semibold tabular-nums">
+                            {stats.resolved_today}
+                        </div>
+                    </div>
+                    <div className="rounded border border-border bg-card p-3.5">
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                            <span>Agent Status</span>
+                            <LifeBuoy className="size-4 text-muted-foreground" />
+                        </div>
+                        <div className="mt-1.5">
+                            <StatusBadge
+                                label={agent?.availability ?? 'unassigned'}
+                                tone={
+                                    agent?.availability === 'available'
+                                        ? 'success'
+                                        : agent?.availability === 'busy'
+                                          ? 'warning'
+                                          : 'neutral'
+                                }
+                            />
+                        </div>
+                    </div>
+                </div>
 
                 {activeCase === null ? (
                     <EmptyState
                         icon={LifeBuoy}
                         title="No follow-up cases assigned"
                         description="Assigned delivery exception cases will appear here automatically."
+                        action={
+                            agent ? (
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    onClick={handleDemoAssign}
+                                    disabled={assigningDemo}
+                                >
+                                    <PlusCircle className="me-1.5 size-4" />
+                                    {assigningDemo
+                                        ? 'Assigning...'
+                                        : 'Pick Unresolved Case'}
+                                </Button>
+                            ) : undefined
+                        }
                     />
                 ) : (
                     <div className="grid gap-5 lg:grid-cols-12">
@@ -113,11 +267,10 @@ export default function FollowUpAgentWorkspace({
                                     key={c.ulid}
                                     type="button"
                                     onClick={() => setSelectedUlid(c.ulid)}
-                                    className={`w-full rounded border p-3 text-start ${
-                                        c.ulid === activeCase.ulid
+                                    className={`w-full rounded border p-3 text-start ${c.ulid === activeCase.ulid
                                             ? 'border-primary bg-accent/50'
                                             : 'border-border bg-card hover:bg-secondary/40'
-                                    }`}
+                                        }`}
                                 >
                                     <div
                                         dir="ltr"
@@ -289,7 +442,7 @@ export default function FollowUpAgentWorkspace({
                                     Carrier Tracking History
                                 </h3>
                                 {activeCase.shipment &&
-                                activeCase.shipment.events.length > 0 ? (
+                                    activeCase.shipment.events.length > 0 ? (
                                     <ul className="mt-3 space-y-2 border-s border-border ps-3 text-xs">
                                         {activeCase.shipment.events.map(
                                             (ev) => (
@@ -323,7 +476,7 @@ export default function FollowUpAgentWorkspace({
 
 FollowUpAgentWorkspace.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
+        { title: 'Agent Portal', href: workspace() },
         { title: 'Follow-Up Workspace', href: workspace() },
     ],
 };

@@ -3,6 +3,10 @@ import { Trash2, UserPlus } from 'lucide-react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/souknet/page-header';
+import {
+    SettingsCard,
+    SettingsSection,
+} from '@/components/souknet/settings-layout';
 import { StatusBadge } from '@/components/souknet/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -73,76 +77,77 @@ export default function OrganizationMembers({
     return (
         <>
             <Head title="Team Members" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Team Members"
                     description="Manage organization access, roles, and operational permissions."
                 />
 
                 {canManageMembers && (
-                    <form
+                    <SettingsCard
                         onSubmit={handleAddMember}
-                        className="rounded border border-border bg-card p-5"
+                        footer={
+                            <Button type="submit" disabled={addForm.processing}>
+                                <UserPlus className="me-1.5 size-4" />
+                                {addForm.processing
+                                    ? 'Adding...'
+                                    : 'Add Member'}
+                            </Button>
+                        }
                     >
-                        <h2 className="text-sm font-semibold text-foreground">
-                            Add Existing User
-                        </h2>
-                        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                            <div className="space-y-1.5 sm:col-span-1">
-                                <Label htmlFor="email">User Email</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    dir="ltr"
-                                    value={addForm.data.email}
-                                    onChange={(e) =>
-                                        addForm.setData('email', e.target.value)
-                                    }
-                                    placeholder="operator@example.com"
-                                    required
-                                />
-                                <InputError message={addForm.errors.email} />
-                            </div>
+                        <SettingsSection
+                            title="Add Existing User"
+                            description="Grant an existing Souknet user access to this organization and assign their operational role."
+                        >
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="email">User Email</Label>
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        dir="ltr"
+                                        value={addForm.data.email}
+                                        onChange={(e) =>
+                                            addForm.setData(
+                                                'email',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="operator@example.com"
+                                        required
+                                    />
+                                    <InputError
+                                        message={addForm.errors.email}
+                                    />
+                                </div>
 
-                            <div className="space-y-1.5 sm:col-span-1">
-                                <Label htmlFor="role">Role</Label>
-                                <Select
-                                    value={addForm.data.role}
-                                    onValueChange={(value) =>
-                                        addForm.setData('role', value)
-                                    }
-                                >
-                                    <SelectTrigger id="role">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {assignableRoles.map((role) => (
-                                            <SelectItem
-                                                key={role.value}
-                                                value={role.value}
-                                            >
-                                                {role.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <InputError message={addForm.errors.role} />
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="role">Role</Label>
+                                    <Select
+                                        value={addForm.data.role}
+                                        onValueChange={(value) =>
+                                            addForm.setData('role', value)
+                                        }
+                                    >
+                                        <SelectTrigger id="role">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {assignableRoles.map((role) => (
+                                                <SelectItem
+                                                    key={role.value}
+                                                    value={role.value}
+                                                >
+                                                    {role.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <InputError message={addForm.errors.role} />
+                                </div>
                             </div>
-
-                            <div className="flex items-end sm:col-span-1">
-                                <Button
-                                    type="submit"
-                                    disabled={addForm.processing}
-                                    className="w-full sm:w-auto"
-                                >
-                                    <UserPlus className="me-1.5 size-4" />
-                                    {addForm.processing
-                                        ? 'Adding...'
-                                        : 'Add Member'}
-                                </Button>
-                            </div>
-                        </div>
-                    </form>
+                        </SettingsSection>
+                    </SettingsCard>
                 )}
 
                 <div className="overflow-x-auto rounded border border-border bg-card">

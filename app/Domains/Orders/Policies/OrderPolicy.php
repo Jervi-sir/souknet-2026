@@ -6,6 +6,7 @@ namespace App\Domains\Orders\Policies;
 
 use App\Domains\Authorization\Support\TenantContext;
 use App\Domains\Orders\Enums\DeliveryStatus;
+use App\Domains\Orders\Enums\FulfillmentStatus;
 use App\Domains\Orders\Models\Order;
 use App\Models\User;
 
@@ -43,6 +44,17 @@ class OrderPolicy
             && ! $order->status->isTerminal()
             && $order->delivery_status !== DeliveryStatus::Delivered
             && $user->hasOrganizationPermission($organization, 'orders.cancel');
+    }
+
+    public function update(User $user, Order $order): bool
+    {
+        $organization = app(TenantContext::class)->organization();
+
+        return $organization !== null
+            && $order->organization_id === $organization->id
+            && ! $order->status->isTerminal()
+            && $order->fulfillment_status !== FulfillmentStatus::Fulfilled
+            && $user->hasOrganizationPermission($organization, 'orders.update');
     }
 
     public function fulfill(User $user, Order $order): bool

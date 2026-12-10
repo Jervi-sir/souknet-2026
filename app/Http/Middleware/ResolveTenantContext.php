@@ -8,6 +8,8 @@ use App\Domains\Authorization\Support\TenantContext;
 use App\Domains\Organizations\Enums\MembershipStatus;
 use App\Domains\Organizations\Enums\OrganizationStatus;
 use App\Domains\Organizations\Models\OrganizationMembership;
+use App\Domains\Stores\Enums\StoreStatus;
+use App\Domains\Stores\Models\Store;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -64,7 +66,34 @@ class ResolveTenantContext
         }
 
         if ($membership !== null && $membership->organization !== null) {
-            $this->tenantContext->set($membership->organization, $membership);
+            $organization = $membership->organization;
+            $sessionStore = $request->session()->get(TenantContext::STORE_SESSION_KEY);
+
+            $store = null;
+            if ($sessionStore === 'all') {
+                $store = null;
+            } elseif (is_int($sessionStore) || is_numeric($sessionStore)) {
+                $store = Store::query()
+                    ->where('organization_id', $organization->id)
+                    ->whereKey((int) $sessionStore)
+                    ->first();
+            }
+
+            if ($store === null && $sessionStore !== 'all') {
+                $store = Store::query()
+                    ->where('organization_id', $organization->id)
+                    ->where('status', StoreStatus::Active)
+                    ->orderBy('id')
+                    ->first();
+
+                if ($store !== null) {
+                    $request->session()->put(TenantContext::STORE_SESSION_KEY, $store->id);
+                } else {
+                    $request->session()->forget(TenantContext::STORE_SESSION_KEY);
+                }
+            }
+
+            $this->tenantContext->set($organization, $membership, $store);
         } elseif ($mode === 'required') {
             if ($request->expectsJson()) {
                 abort(403, 'An active organization is required.');

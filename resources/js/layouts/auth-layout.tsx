@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/souknet/theme-toggle';
 import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
 
 export default function AuthLayout({
@@ -10,8 +11,13 @@ export default function AuthLayout({
     children: React.ReactNode;
 }) {
     return (
-        <AuthLayoutTemplate title={title} description={description}>
-            {children}
-        </AuthLayoutTemplate>
+        <div className="relative">
+            <div className="fixed end-4 top-4 z-40">
+                <ThemeToggle />
+            </div>
+            <AuthLayoutTemplate title={title} description={description}>
+                {children}
+            </AuthLayoutTemplate>
+        </div>
     );
 }

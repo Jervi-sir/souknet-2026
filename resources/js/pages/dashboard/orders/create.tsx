@@ -85,7 +85,7 @@ export default function OrdersCreate({
     return (
         <>
             <Head title="New Order" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Create Manual Order"
                     description="Prices and totals are calculated authoritatively on the backend and stock is reserved atomically."

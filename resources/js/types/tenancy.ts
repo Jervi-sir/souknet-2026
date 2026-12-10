@@ -19,9 +19,18 @@ export type ActiveOrganization = {
     role_label: string | null;
 };
 
+export type StoreSummary = {
+    ulid: string;
+    name: string;
+    subdomain: string;
+    is_published: boolean;
+};
+
 export type TenancyState = {
     currentOrganization: ActiveOrganization | null;
     organizations: OrganizationSummary[];
+    currentStore: StoreSummary | null;
+    stores: StoreSummary[];
 };
 
 export type NotificationItem = {

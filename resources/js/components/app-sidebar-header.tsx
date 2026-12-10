@@ -1,5 +1,6 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { NotificationBell } from '@/components/souknet/notification-bell';
+import { ThemeToggle } from '@/components/souknet/theme-toggle';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -14,7 +15,10 @@ export function AppSidebarHeader({
                 <SidebarTrigger className="-ms-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
-            <NotificationBell />
+            <div className="flex items-center gap-1.5">
+                <ThemeToggle />
+                <NotificationBell />
+            </div>
         </header>
     );
 }

@@ -20,7 +20,7 @@ return [
 
     'stateful' => array_filter(explode(',', is_string($statefulDomains = env('SANCTUM_STATEFUL_DOMAINS', sprintf(
         '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
+        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,127.0.0.1:8088,::1',
         Sanctum::currentApplicationUrlWithPort(),
     ))) ? $statefulDomains : '')),
 

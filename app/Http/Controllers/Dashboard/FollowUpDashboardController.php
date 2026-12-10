@@ -36,9 +36,12 @@ class FollowUpDashboardController extends Controller
             ? $organization->settings['followup']
             : [];
 
+        $storeId = $tenantContext->storeId();
+
         $cases = FollowUpCase::query()
             ->with(['order:id,ulid,reference,customer_name,customer_phone', 'shipment:id,tracking_number,status', 'activeAssignment.agent.user:id,name'])
             ->where('organization_id', $organization->id)
+            ->when($storeId !== null, static fn ($q) => $q->whereHas('order', static fn ($oq) => $oq->where('store_id', $storeId)))
             ->orderByDesc('priority')
             ->orderByDesc('id')
             ->limit(100)

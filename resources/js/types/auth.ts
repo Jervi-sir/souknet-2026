@@ -13,6 +13,9 @@ export type User = {
 export type Auth = {
     user: User;
     isPlatformStaff?: boolean;
+    isConfirmationAgent?: boolean;
+    isFollowupAgent?: boolean;
+    isCustomerOnly?: boolean;
 };
 
 export type Passkey = {

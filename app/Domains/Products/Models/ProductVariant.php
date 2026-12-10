@@ -23,7 +23,9 @@ use Illuminate\Support\Carbon;
  * @property bool $is_default
  * @property int $price_minor
  * @property int|null $compare_at_price_minor
+ * @property int|null $cost_price_minor
  * @property string $currency_code
+ * @property int|null $weight_grams
  * @property array<string, mixed> $options
  * @property bool $is_active
  * @property Carbon|null $created_at
@@ -37,7 +39,9 @@ use Illuminate\Support\Carbon;
     'is_default',
     'price_minor',
     'compare_at_price_minor',
+    'cost_price_minor',
     'currency_code',
+    'weight_grams',
     'options',
     'is_active',
 ])]
@@ -60,6 +64,8 @@ class ProductVariant extends Model
             'is_default' => 'boolean',
             'price_minor' => 'integer',
             'compare_at_price_minor' => 'integer',
+            'cost_price_minor' => 'integer',
+            'weight_grams' => 'integer',
             'options' => 'array',
             'is_active' => 'boolean',
         ];

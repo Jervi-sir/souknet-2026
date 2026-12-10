@@ -24,11 +24,13 @@ class BusinessDirectoryController extends Controller
         $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
         $categoryId = is_numeric($request->query('category')) ? (int) $request->query('category') : null;
         $wilayaId = is_numeric($request->query('wilaya')) ? (int) $request->query('wilaya') : null;
+        $verifiedOnly = $request->boolean('verified');
 
         $businesses = BusinessProfile::query()
             ->with(['category:id,name_en', 'wilaya:id,code,name_fr'])
             ->where('is_published', true)
             ->whereHas('organization', static fn ($q) => $q->where('status', OrganizationStatus::Active))
+            ->when($verifiedOnly, static fn ($q) => $q->whereNotNull('verified_at'))
             ->when($search !== '', static function ($q) use ($search): void {
                 $q->where(static function ($sub) use ($search): void {
                     $sub->where('name', 'ilike', "%{$search}%")
@@ -41,7 +43,24 @@ class BusinessDirectoryController extends Controller
             ->orderByDesc('verified_at')
             ->orderBy('name')
             ->limit(60)
-            ->get()
+            ->get();
+
+        $orgIds = $businesses->pluck('organization_id')->unique()->values();
+
+        $productCounts = Product::query()
+            ->whereIn('organization_id', $orgIds)
+            ->where('status', ProductStatus::Active)
+            ->selectRaw('organization_id, COUNT(*) as total')
+            ->groupBy('organization_id')
+            ->pluck('total', 'organization_id');
+
+        $storeSubdomains = Store::query()
+            ->whereIn('organization_id', $orgIds)
+            ->where('status', StoreStatus::Active)
+            ->where('is_published', true)
+            ->pluck('subdomain', 'organization_id');
+
+        $businessItems = $businesses
             ->map(static fn (BusinessProfile $p): array => [
                 'slug' => $p->slug,
                 'name' => $p->name,
@@ -49,6 +68,10 @@ class BusinessDirectoryController extends Controller
                 'category' => $p->category?->name_en,
                 'wilaya' => $p->wilaya !== null ? "{$p->wilaya->code} - {$p->wilaya->name_fr}" : null,
                 'is_verified' => $p->isVerified(),
+                'logo_url' => $p->logoUrl(),
+                'cover_url' => $p->coverUrl(),
+                'product_count' => (int) ($productCounts[$p->organization_id] ?? 0),
+                'store_subdomain' => $storeSubdomains[$p->organization_id] ?? null,
             ])
             ->all();
 
@@ -67,13 +90,14 @@ class BusinessDirectoryController extends Controller
             ->all();
 
         return Inertia::render('directory/index', [
-            'businesses' => $businesses,
+            'businesses' => $businessItems,
             'categories' => $categories,
             'wilayas' => $wilayas,
             'filters' => [
                 'q' => $search,
                 'category' => $categoryId !== null ? (string) $categoryId : '',
                 'wilaya' => $wilayaId !== null ? (string) $wilayaId : '',
+                'verified' => $verifiedOnly,
             ],
         ]);
     }
@@ -101,12 +125,39 @@ class BusinessDirectoryController extends Controller
                 $variant = $product->variants->firstWhere('is_default', true) ?? $product->variants->first();
 
                 return [
+                    'ulid' => $product->ulid,
                     'slug' => $product->slug,
                     'name' => $product->name,
+                    'image_url' => $product->imageUrl(),
+                    'is_marketplace_published' => $product->is_marketplace_published,
                     'price_minor' => $variant->price_minor ?? 0,
                     'currency_code' => $variant->currency_code ?? 'DZD',
                 ];
             })
+            ->all();
+
+        $relatedBusinesses = BusinessProfile::query()
+            ->with(['category:id,name_en', 'wilaya:id,code,name_fr'])
+            ->whereKeyNot($businessProfile->id)
+            ->where('is_published', true)
+            ->whereHas('organization', static fn ($q) => $q->where('status', OrganizationStatus::Active))
+            ->orderByRaw('CASE WHEN business_category_id = ? THEN 0 WHEN wilaya_id = ? THEN 1 ELSE 2 END', [
+                $businessProfile->business_category_id ?? 0,
+                $businessProfile->wilaya_id ?? 0,
+            ])
+            ->orderByDesc('verified_at')
+            ->limit(3)
+            ->get()
+            ->map(static fn (BusinessProfile $p): array => [
+                'slug' => $p->slug,
+                'name' => $p->name,
+                'tagline' => $p->tagline,
+                'category' => $p->category?->name_en,
+                'wilaya' => $p->wilaya !== null ? "{$p->wilaya->code} - {$p->wilaya->name_fr}" : null,
+                'is_verified' => $p->isVerified(),
+                'logo_url' => $p->logoUrl(),
+                'cover_url' => $p->coverUrl(),
+            ])
             ->all();
 
         return Inertia::render('directory/show', [
@@ -121,6 +172,8 @@ class BusinessDirectoryController extends Controller
                 'phone' => $businessProfile->phone,
                 'email' => $businessProfile->email,
                 'website_url' => $businessProfile->website_url,
+                'logo_url' => $businessProfile->logoUrl(),
+                'cover_url' => $businessProfile->coverUrl(),
                 'is_verified' => $businessProfile->isVerified(),
             ],
             'storefront' => $publicStore !== null ? [
@@ -128,6 +181,7 @@ class BusinessDirectoryController extends Controller
                 'subdomain' => $publicStore->subdomain,
             ] : null,
             'catalog' => $catalog,
+            'relatedBusinesses' => $relatedBusinesses,
         ]);
     }
 }

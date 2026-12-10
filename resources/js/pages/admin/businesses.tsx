@@ -44,7 +44,7 @@ export default function AdminBusinesses({ businesses }: AdminBusinessesProps) {
     return (
         <>
             <Head title="Business Moderation — Platform Admin" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Business Directory Moderation"
                     description="Verify legitimate businesses or revoke/hide violating listings. Every action is written to audit_logs."

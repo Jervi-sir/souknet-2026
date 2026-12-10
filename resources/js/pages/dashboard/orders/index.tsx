@@ -39,7 +39,7 @@ export default function OrdersIndex({ orders, canCreate }: OrdersIndexProps) {
     return (
         <>
             <Head title="Orders" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Orders"
                     description="Central COD order management with separated commercial, confirmation, fulfillment, and delivery lifecycles."
@@ -136,7 +136,7 @@ export default function OrdersIndex({ orders, canCreate }: OrdersIndexProps) {
                                                 label={order.fulfillment_status}
                                                 tone={
                                                     order.fulfillment_status ===
-                                                    'fulfilled'
+                                                        'fulfilled'
                                                         ? 'success'
                                                         : 'info'
                                                 }

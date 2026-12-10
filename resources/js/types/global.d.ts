@@ -16,6 +16,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            isLocal?: boolean;
             locale: Locale;
             dir: TextDirection;
             auth: Auth;

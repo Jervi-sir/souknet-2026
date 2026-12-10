@@ -119,7 +119,7 @@ export default function FinanceIndex({
     return (
         <>
             <Head title="Finance & COD Reconciliation" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Finance & COD Reconciliation"
                     description="Track carrier-held COD cash, record remittances, and detect payout discrepancies in exact DZD minor units."

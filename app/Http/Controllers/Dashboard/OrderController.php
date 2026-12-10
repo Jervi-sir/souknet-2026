@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Dashboard;
 
 use App\Domains\Authorization\Support\TenantContext;
+use App\Domains\Catalogs\Models\Commune;
 use App\Domains\Catalogs\Models\Wilaya;
 use App\Domains\Inventory\Exceptions\InsufficientStockException;
 use App\Domains\Orders\Actions\CancelOrderAction;
 use App\Domains\Orders\Actions\CreateOrderAction;
 use App\Domains\Orders\Actions\UpdateFulfillmentStatusAction;
+use App\Domains\Orders\Actions\UpdateOrderAction;
 use App\Domains\Orders\Enums\FulfillmentStatus;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderItem;
@@ -30,10 +32,12 @@ class OrderController extends Controller
     public function index(TenantContext $tenantContext): Response
     {
         $organization = $tenantContext->organizationOrFail();
+        $storeId = $tenantContext->storeId();
         Gate::authorize('viewAny', Order::class);
 
         $orders = Order::query()
             ->where('organization_id', $organization->id)
+            ->when($storeId !== null, static fn ($q) => $q->where('store_id', $storeId))
             ->orderByDesc('id')
             ->limit(100)
             ->get()
@@ -158,7 +162,50 @@ class OrderController extends Controller
         abort_unless($order->organization_id === $organization->id, 404);
         Gate::authorize('view', $order);
 
-        $order->load(['items', 'timelineEvents.actor:id,name', 'store:id,name']);
+        $order->load(['items.product', 'timelineEvents.actor:id,name', 'store:id,name']);
+        $canUpdate = Gate::allows('update', $order);
+
+        $variants = ProductVariant::query()
+            ->with(['product:id,name,image_path,track_inventory', 'inventoryItem:id,product_variant_id,physical_qty,reserved_qty'])
+            ->where('organization_id', $organization->id)
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (ProductVariant $v): array => [
+                'id' => $v->id,
+                'product_id' => $v->product_id,
+                'product_name' => $v->product->name ?? 'Product',
+                'variant_name' => $v->name,
+                'label' => ($v->product->name ?? 'Product').($v->is_default ? '' : " — {$v->name}"),
+                'sku' => $v->sku,
+                'price_minor' => $v->price_minor,
+                'currency_code' => $v->currency_code,
+                'image_url' => $v->product?->imageUrl(),
+                'available_qty' => $v->inventoryItem?->availableQty() ?? 0,
+            ])
+            ->all();
+
+        $wilayas = Wilaya::query()
+            ->where('is_active', true)
+            ->orderBy('code')
+            ->get(['id', 'code', 'name_fr'])
+            ->map(static fn (Wilaya $w): array => [
+                'id' => $w->id,
+                'code' => $w->code,
+                'name_fr' => $w->name_fr,
+                'label' => "{$w->code} - {$w->name_fr}",
+            ])
+            ->all();
+
+        $communes = Commune::query()
+            ->orderBy('name_fr')
+            ->get(['id', 'wilaya_id', 'name_fr'])
+            ->map(static fn (Commune $c): array => [
+                'id' => $c->id,
+                'wilaya_id' => $c->wilaya_id,
+                'name_fr' => $c->name_fr,
+            ])
+            ->all();
 
         return Inertia::render('dashboard/orders/show', [
             'order' => [
@@ -173,9 +220,20 @@ class OrderController extends Controller
                 'payment_status' => $order->payment_status->value,
                 'customer_name' => $order->customer_name,
                 'customer_phone' => $order->customer_phone,
+                'secondary_phone' => is_string($order->metadata['secondary_phone'] ?? null)
+                    ? $order->metadata['secondary_phone']
+                    : null,
                 'customer_email' => $order->customer_email,
+                'wilaya_id' => $order->wilaya_id,
                 'wilaya_name' => $order->wilaya_name,
+                'commune_id' => $order->commune_id,
                 'commune_name' => $order->commune_name,
+                'delivery_type' => is_string($order->metadata['delivery_type'] ?? null)
+                    ? $order->metadata['delivery_type']
+                    : 'home',
+                'desk_name' => is_string($order->metadata['desk_name'] ?? null)
+                    ? $order->metadata['desk_name']
+                    : null,
                 'delivery_address' => $order->delivery_address,
                 'subtotal_minor' => $order->subtotal_minor,
                 'discount_minor' => $order->discount_minor,
@@ -186,9 +244,13 @@ class OrderController extends Controller
                 'created_at' => $order->created_at?->toIso8601String(),
                 'items' => $order->items->map(static fn (OrderItem $item): array => [
                     'id' => $item->id,
+                    'product_id' => $item->product_id,
+                    'product_ulid' => $item->product?->ulid,
+                    'product_variant_id' => $item->product_variant_id,
                     'product_name' => $item->product_name,
                     'variant_name' => $item->variant_name,
                     'sku' => $item->sku,
+                    'image_url' => $item->product?->imageUrl(),
                     'unit_price_minor' => $item->unit_price_minor,
                     'quantity' => $item->quantity,
                     'line_total_minor' => $item->line_total_minor,
@@ -202,9 +264,66 @@ class OrderController extends Controller
                     'created_at' => $event->created_at->toIso8601String(),
                 ])->all(),
             ],
+            'canUpdate' => $canUpdate,
             'canCancel' => Gate::allows('cancel', $order),
             'canFulfill' => Gate::allows('fulfill', $order),
+            'variants' => $variants,
+            'wilayas' => $wilayas,
+            'communes' => $communes,
         ]);
+    }
+
+    public function update(
+        Request $request,
+        Order $order,
+        TenantContext $tenantContext,
+        UpdateOrderAction $updateOrder,
+    ): RedirectResponse {
+        $organization = $tenantContext->organizationOrFail();
+        abort_unless($order->organization_id === $organization->id, 404);
+        Gate::authorize('update', $order);
+
+        /** @var array{
+         *     customer_name: string,
+         *     customer_phone: string,
+         *     secondary_phone?: string|null,
+         *     customer_email?: string|null,
+         *     wilaya_id?: int|null,
+         *     commune_id?: int|null,
+         *     delivery_type?: string|null,
+         *     desk_name?: string|null,
+         *     delivery_address?: string|null,
+         *     delivery_fee_minor?: int,
+         *     discount_minor?: int,
+         *     notes?: string|null,
+         *     items: list<array{product_variant_id: int, quantity: int}>
+         * } $validated
+         */
+        $validated = $request->validate([
+            'customer_name' => ['required', 'string', 'min:2', 'max:140'],
+            'customer_phone' => ['required', 'string', 'min:8', 'max:32'],
+            'secondary_phone' => ['nullable', 'string', 'min:8', 'max:32'],
+            'customer_email' => ['nullable', 'email', 'max:255'],
+            'wilaya_id' => ['nullable', 'integer', 'exists:wilayas,id'],
+            'commune_id' => ['nullable', 'integer', 'exists:communes,id'],
+            'delivery_type' => ['nullable', 'string', Rule::in(['home', 'desk'])],
+            'desk_name' => ['nullable', 'string', 'max:180'],
+            'delivery_address' => ['nullable', 'string', 'max:500'],
+            'delivery_fee_minor' => ['nullable', 'integer', 'min:0'],
+            'discount_minor' => ['nullable', 'integer', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_variant_id' => ['required', 'integer'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],
+        ]);
+
+        try {
+            $updateOrder->execute($order, $validated, $request->user());
+        } catch (InsufficientStockException|InvalidArgumentException $e) {
+            return back()->withErrors(['items' => $e->getMessage()]);
+        }
+
+        return back()->with('status', "Order {$order->reference} updated.");
     }
 
     public function updateFulfillment(

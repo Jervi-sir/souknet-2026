@@ -43,4 +43,14 @@ class StorePolicy
             && $user->hasOrganizationPermission($organization, 'stores.update')
             && ($user->activeMembershipFor($organization)?->canAccessStore($store->id) ?? false);
     }
+
+    public function delete(User $user, Store $store): bool
+    {
+        $organization = app(TenantContext::class)->organization();
+
+        return $organization !== null
+            && $store->organization_id === $organization->id
+            && $user->hasOrganizationPermission($organization, 'stores.delete')
+            && ($user->activeMembershipFor($organization)?->canAccessStore($store->id) ?? false);
+    }
 }

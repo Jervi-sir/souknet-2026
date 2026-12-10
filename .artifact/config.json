@@ -1,0 +1,11 @@
+{
+    "antigravityBrainPath": "/Users/bekheiragacemlamine/.gemini/antigravity-ide/brain",
+    "localArtifactFolder": ".artifact",
+    "syncMode": "one-way-to-local",
+    "syncStrategy": "real-time",
+    "debounceTimeoutMs": 1000,
+    "timeIntervalMinutes": 15,
+    "excludedExtensions": [".tmp", ".log"],
+    "linkedConversationId": "",
+    "gitTrackArtifact": true
+}

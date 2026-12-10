@@ -22,11 +22,13 @@ class LandingPageController extends Controller
     public function index(TenantContext $tenantContext): Response
     {
         $organization = $tenantContext->organizationOrFail();
+        $storeId = $tenantContext->storeId();
         Gate::authorize('viewAny', LandingPage::class);
 
         $pages = LandingPage::query()
             ->with('product:id,name')
             ->where('organization_id', $organization->id)
+            ->when($storeId !== null, static fn ($q) => $q->where('store_id', $storeId))
             ->orderByDesc('id')
             ->get()
             ->map(static fn (LandingPage $lp): array => [
@@ -94,6 +96,7 @@ class LandingPageController extends Controller
         LandingPage::query()->create([
             'ulid' => (string) Str::ulid(),
             'organization_id' => $organization->id,
+            'store_id' => $tenantContext->storeId(),
             'product_id' => $validated['product_id'],
             'slug' => Str::lower(trim($validated['slug'])),
             'title' => trim($validated['title']),

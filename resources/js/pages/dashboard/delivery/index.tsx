@@ -1,10 +1,14 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Plus, RefreshCw, Send, Truck } from 'lucide-react';
+import { Plus, RefreshCw, Truck } from 'lucide-react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { EmptyState } from '@/components/souknet/empty-state';
 import { MoneyDisplay } from '@/components/souknet/money-display';
 import { PageHeader } from '@/components/souknet/page-header';
+import {
+    SettingsCard,
+    SettingsSection,
+} from '@/components/souknet/settings-layout';
 import { StatusBadge } from '@/components/souknet/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,7 +26,6 @@ import {
     store as storeAccount,
     sync,
 } from '@/routes/dashboard/delivery/accounts';
-import { store as storeShipment } from '@/routes/dashboard/delivery/shipments';
 import { show as showOrder } from '@/routes/dashboard/orders';
 
 type DeliveryPageProps = {
@@ -66,7 +69,6 @@ export default function DeliveryDashboard({
     companies,
     accounts,
     shipments,
-    readyOrders,
     canManageAccounts,
 }: DeliveryPageProps) {
     const accountForm = useForm({
@@ -75,12 +77,6 @@ export default function DeliveryDashboard({
         api_id: '',
         api_token: '',
         api_key: '',
-    });
-
-    const shipmentForm = useForm({
-        order_ulid: readyOrders[0]?.ulid ?? '',
-        delivery_account_ulid: accounts[0]?.ulid ?? '',
-        delivery_method: 'home',
     });
 
     const handleConnectAccount = (event: FormEvent<HTMLFormElement>) => {
@@ -96,11 +92,6 @@ export default function DeliveryDashboard({
         });
     };
 
-    const handleCreateShipment = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        shipmentForm.post(storeShipment().url, { preserveScroll: true });
-    };
-
     const handleSyncAccount = (accountUlid: string) => {
         router.post(sync(accountUlid).url, {}, { preserveScroll: true });
     };
@@ -108,22 +99,32 @@ export default function DeliveryDashboard({
     return (
         <>
             <Head title="Delivery & Shipments" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-3">
                 <PageHeader
                     title="Delivery & Logistics"
                     description="Connect encrypted carrier accounts, submit idempotent shipments, and monitor account-centric tracking sync."
                 />
 
-                <div className="grid gap-6 lg:grid-cols-2">
-                    {canManageAccounts && (
-                        <form
-                            onSubmit={handleConnectAccount}
-                            className="space-y-4 rounded border border-border bg-card p-5"
+                {canManageAccounts && (
+                    <SettingsCard
+                        onSubmit={handleConnectAccount}
+                        footer={
+                            <Button
+                                type="submit"
+                                disabled={accountForm.processing}
+                            >
+                                <Plus className="me-1.5 size-4" />
+                                {accountForm.processing
+                                    ? 'Connecting...'
+                                    : 'Connect Encrypted Account'}
+                            </Button>
+                        }
+                    >
+                        <SettingsSection
+                            title="Connect Carrier Account"
+                            description="Store encrypted API credentials for Algerian delivery carriers to submit shipments and sync tracking statuses."
                         >
-                            <h2 className="text-sm font-semibold text-foreground">
-                                Connect Carrier Account
-                            </h2>
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-1.5">
                                     <Label htmlFor="delivery_company_id">
                                         Carrier
@@ -208,132 +209,9 @@ export default function DeliveryDashboard({
                                     />
                                 </div>
                             </div>
-                            <Button
-                                type="submit"
-                                size="sm"
-                                disabled={accountForm.processing}
-                            >
-                                <Plus className="me-1.5 size-4" />
-                                Connect Encrypted Account
-                            </Button>
-                        </form>
-                    )}
-
-                    <form
-                        onSubmit={handleCreateShipment}
-                        className="space-y-4 rounded border border-border bg-card p-5"
-                    >
-                        <h2 className="text-sm font-semibold text-foreground">
-                            Submit Accepted Order to Carrier
-                        </h2>
-                        <div className="space-y-3">
-                            <div className="space-y-1.5">
-                                <Label htmlFor="order_ulid">
-                                    Accepted Order
-                                </Label>
-                                <Select
-                                    value={shipmentForm.data.order_ulid}
-                                    onValueChange={(value) =>
-                                        shipmentForm.setData(
-                                            'order_ulid',
-                                            value,
-                                        )
-                                    }
-                                >
-                                    <SelectTrigger id="order_ulid">
-                                        <SelectValue placeholder="Select order" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {readyOrders.map((o) => (
-                                            <SelectItem
-                                                key={o.ulid}
-                                                value={o.ulid}
-                                            >
-                                                {o.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <InputError
-                                    message={shipmentForm.errors.order_ulid}
-                                />
-                            </div>
-                            <div className="grid gap-3 sm:grid-cols-2">
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="delivery_account_ulid">
-                                        Delivery Account
-                                    </Label>
-                                    <Select
-                                        value={
-                                            shipmentForm.data
-                                                .delivery_account_ulid
-                                        }
-                                        onValueChange={(value) =>
-                                            shipmentForm.setData(
-                                                'delivery_account_ulid',
-                                                value,
-                                            )
-                                        }
-                                    >
-                                        <SelectTrigger id="delivery_account_ulid">
-                                            <SelectValue placeholder="Select account" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {accounts.map((a) => (
-                                                <SelectItem
-                                                    key={a.ulid}
-                                                    value={a.ulid}
-                                                >
-                                                    {a.label} ({a.company_name})
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="delivery_method">
-                                        Delivery Method
-                                    </Label>
-                                    <Select
-                                        value={
-                                            shipmentForm.data.delivery_method
-                                        }
-                                        onValueChange={(value) =>
-                                            shipmentForm.setData(
-                                                'delivery_method',
-                                                value,
-                                            )
-                                        }
-                                    >
-                                        <SelectTrigger id="delivery_method">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="home">
-                                                Home Delivery
-                                            </SelectItem>
-                                            <SelectItem value="stop_desk">
-                                                Stop Desk / Pickup Point
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-                        </div>
-                        <Button
-                            type="submit"
-                            size="sm"
-                            disabled={
-                                shipmentForm.processing ||
-                                accounts.length === 0 ||
-                                readyOrders.length === 0
-                            }
-                        >
-                            <Send className="me-1.5 size-4" />
-                            Create Shipment
-                        </Button>
-                    </form>
-                </div>
+                        </SettingsSection>
+                    </SettingsCard>
+                )}
 
                 {accounts.length > 0 && (
                     <div className="overflow-x-auto rounded border border-border bg-card">

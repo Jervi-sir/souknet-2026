@@ -3,8 +3,13 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\PlatformAdminController;
+use App\Http\Controllers\Agent\AgentAuthController;
 use App\Http\Controllers\Agent\ConfirmationWorkspaceController;
 use App\Http\Controllers\Agent\FollowUpWorkspaceController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Customer\CustomerAuthController;
+use App\Http\Controllers\Customer\CustomerDashboardController;
 use App\Http\Controllers\Dashboard\BillingController;
 use App\Http\Controllers\Dashboard\BusinessProfileController;
 use App\Http\Controllers\Dashboard\ConfirmationDashboardController;
@@ -13,12 +18,15 @@ use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\DeliveryController;
 use App\Http\Controllers\Dashboard\FinanceController;
 use App\Http\Controllers\Dashboard\FollowUpDashboardController;
+use App\Http\Controllers\Dashboard\GettingStartedController;
+use App\Http\Controllers\Dashboard\IntegrationController;
 use App\Http\Controllers\Dashboard\InventoryController;
 use App\Http\Controllers\Dashboard\LandingPageController as DashboardLandingPageController;
 use App\Http\Controllers\Dashboard\NotificationController;
 use App\Http\Controllers\Dashboard\OrderController;
 use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\StoreController;
+use App\Http\Controllers\Dashboard\StorefrontBuilderController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Organizations\OrganizationController;
 use App\Http\Controllers\Organizations\OrganizationMemberController;
@@ -30,6 +38,53 @@ use App\Http\Controllers\Public\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Custom Authentication & Registration (auto-verified email)
+Route::middleware('guest')->group(function (): void {
+    Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+    Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('register', [RegisteredUserController::class, 'store'])->name('register.store');
+
+    Route::get('agent/auth', [AgentAuthController::class, 'create'])->name('agent.auth');
+    Route::post('agent/auth/login', [AgentAuthController::class, 'login'])
+        ->middleware('throttle:login')
+        ->name('agent.auth.login');
+    Route::post('agent/auth/register', [AgentAuthController::class, 'register'])->name('agent.auth.register');
+
+    Route::get('customer/auth', [CustomerAuthController::class, 'create'])->name('customer.auth');
+    Route::post('customer/auth/login', [CustomerAuthController::class, 'login'])
+        ->middleware('throttle:login')
+        ->name('customer.auth.login');
+    Route::post('customer/auth/register', [CustomerAuthController::class, 'register'])->name('customer.auth.register');
+});
+Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('login.store');
+
+    Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('register', [RegisteredUserController::class, 'store'])->name('register.store');
+
+    Route::get('agent/auth', [AgentAuthController::class, 'create'])->name('agent.auth');
+    Route::post('agent/auth/login', [AgentAuthController::class, 'login'])
+        ->middleware('throttle:login')
+        ->name('agent.auth.login');
+    Route::post('agent/auth/register', [AgentAuthController::class, 'register'])->name('agent.auth.register');
+
+    Route::get('customer/auth', [CustomerAuthController::class, 'create'])->name('customer.auth');
+    Route::post('customer/auth/login', [CustomerAuthController::class, 'login'])
+        ->middleware('throttle:login')
+        ->name('customer.auth.login');
+    Route::post('customer/auth/register', [CustomerAuthController::class, 'register'])->name('customer.auth.register');
+});
+
+Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 
@@ -59,6 +114,7 @@ Route::prefix('s/{subdomain}')->name('storefront.')->group(function (): void {
 
 Route::middleware(['auth', 'verified', 'tenant:optional'])->group(function (): void {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('dashboard/getting-started', [GettingStartedController::class, 'index'])->name('dashboard.getting-started');
 
     Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::post('notifications/{notificationId}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
@@ -80,15 +136,28 @@ Route::middleware(['auth', 'verified', 'tenant:required'])->prefix('dashboard/or
 
 Route::middleware(['auth', 'verified', 'tenant:required'])->prefix('dashboard')->name('dashboard.')->group(function (): void {
     Route::get('stores', [StoreController::class, 'index'])->name('stores.index');
+    Route::get('stores/create', [StoreController::class, 'create'])->name('stores.create');
     Route::post('stores', [StoreController::class, 'store'])->name('stores.store');
+    Route::post('stores/switch', [StoreController::class, 'switch'])->name('stores.switch');
+    Route::get('stores/{store}/settings', [StoreController::class, 'settings'])->name('stores.settings');
+    Route::patch('stores/{store}', [StoreController::class, 'update'])->name('stores.update');
+    Route::delete('stores/{store}', [StoreController::class, 'destroy'])->name('stores.destroy');
     Route::patch('stores/{store}/toggle-status', [StoreController::class, 'toggleStatus'])->name('stores.toggle-status');
     Route::patch('stores/{store}/toggle-publish', [StoreController::class, 'togglePublish'])->name('stores.toggle-publish');
+
+    Route::get('storefront-builder', [StorefrontBuilderController::class, 'index'])->name('storefront-builder.index');
+    Route::post('storefront-builder', [StorefrontBuilderController::class, 'store'])->name('storefront-builder.store');
+    Route::get('storefront-builder/{design}/edit', [StorefrontBuilderController::class, 'edit'])->name('storefront-builder.edit');
+    Route::put('storefront-builder/{design}', [StorefrontBuilderController::class, 'update'])->name('storefront-builder.update');
+    Route::patch('storefront-builder/{design}/activate', [StorefrontBuilderController::class, 'activate'])->name('storefront-builder.activate');
 
     Route::get('business-profile', [BusinessProfileController::class, 'edit'])->name('business-profile.edit');
     Route::put('business-profile', [BusinessProfileController::class, 'upsert'])->name('business-profile.upsert');
 
     Route::get('products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('products', [ProductController::class, 'store'])->name('products.store');
+    Route::get('products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
     Route::patch('products/{product}', [ProductController::class, 'update'])->name('products.update');
     Route::patch('products/{product}/toggle-marketplace', [ProductController::class, 'toggleMarketplace'])->name('products.toggle-marketplace');
 
@@ -107,6 +176,7 @@ Route::middleware(['auth', 'verified', 'tenant:required'])->prefix('dashboard')-
     Route::get('orders/create', [OrderController::class, 'create'])->name('orders.create');
     Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::patch('orders/{order}', [OrderController::class, 'update'])->name('orders.update');
     Route::patch('orders/{order}/fulfillment', [OrderController::class, 'updateFulfillment'])->name('orders.fulfillment');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 
@@ -130,16 +200,33 @@ Route::middleware(['auth', 'verified', 'tenant:required'])->prefix('dashboard')-
 
     Route::get('billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('billing/subscribe', [BillingController::class, 'subscribe'])->name('billing.subscribe');
+
+    Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+    Route::post('integrations', [IntegrationController::class, 'store'])->name('integrations.store');
+    Route::patch('integrations/{integration}/toggle', [IntegrationController::class, 'toggle'])->name('integrations.toggle');
+    Route::post('integrations/{integration}/regenerate-secret', [IntegrationController::class, 'regenerateSecret'])->name('integrations.regenerate-secret');
+    Route::post('integrations/{integration}/sync', [IntegrationController::class, 'sync'])->name('integrations.sync');
+    Route::post('integrations/{integration}/test-import', [IntegrationController::class, 'testImport'])->name('integrations.test-import');
+    Route::delete('integrations/{integration}', [IntegrationController::class, 'destroy'])->name('integrations.destroy');
 });
 
 Route::middleware(['auth', 'verified'])->prefix('agent')->name('agent.')->group(function (): void {
     Route::get('confirmation', [ConfirmationWorkspaceController::class, 'index'])->name('confirmation.workspace');
+    Route::get('confirmation/confirmed', [ConfirmationWorkspaceController::class, 'confirmed'])->name('confirmation.confirmed');
+    Route::post('confirmation/demo-assign', [ConfirmationWorkspaceController::class, 'demoAssign'])->name('confirmation.demo-assign');
     Route::patch('availability', [ConfirmationWorkspaceController::class, 'updateAvailability'])->name('availability.update');
     Route::post('confirmation/{task}/start', [ConfirmationWorkspaceController::class, 'startTask'])->name('confirmation.start');
     Route::post('confirmation/{task}/attempts', [ConfirmationWorkspaceController::class, 'recordAttempt'])->name('confirmation.attempts.store');
 
     Route::get('followup', [FollowUpWorkspaceController::class, 'index'])->name('followup.workspace');
+    Route::get('followup/resolved', [FollowUpWorkspaceController::class, 'resolved'])->name('followup.resolved');
+    Route::post('followup/demo-assign', [FollowUpWorkspaceController::class, 'demoAssign'])->name('followup.demo-assign');
     Route::post('followup/{followUpCase}/attempts', [FollowUpWorkspaceController::class, 'recordAttempt'])->name('followup.attempts.store');
+});
+
+Route::middleware(['auth', 'verified'])->prefix('customer')->name('customer.')->group(function (): void {
+    Route::get('dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
+    Route::patch('profile', [CustomerDashboardController::class, 'updateProfile'])->name('profile.update');
 });
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function (): void {

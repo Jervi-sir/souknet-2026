@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -22,6 +23,9 @@ use Illuminate\Support\Str;
  * @property string $name
  * @property string $slug
  * @property string $subdomain
+ * @property string|null $logo_path
+ * @property string|null $description
+ * @property string|null $support_phone
  * @property StoreStatus $status
  * @property bool $is_published
  * @property array<string, mixed> $settings
@@ -34,6 +38,9 @@ use Illuminate\Support\Str;
     'name',
     'slug',
     'subdomain',
+    'logo_path',
+    'description',
+    'support_phone',
     'status',
     'is_published',
     'settings',
@@ -72,6 +79,13 @@ class Store extends Model
     public function getRouteKeyName(): string
     {
         return 'ulid';
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path !== null && $this->logo_path !== ''
+            ? Storage::disk('public')->url($this->logo_path)
+            : null;
     }
 
     /**
