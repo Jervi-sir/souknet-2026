@@ -8,13 +8,14 @@ import {
     Shield,
     ShoppingBag,
     ShoppingCart,
+    Sparkles,
     Store,
     X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { dashboard } from '@/routes';
+import { dashboard, presentation } from '@/routes';
 import { overview as adminOverview } from '@/routes/admin';
 import { auth as agentAuth } from '@/routes/agent';
 import { workspace as agentConfirmationWorkspace } from '@/routes/agent/confirmation';
@@ -104,6 +105,11 @@ export function FloatingEcosystemMenu({
             title: 'Marketplace',
             href: marketplaceIndex(),
             icon: ShoppingCart,
+        },
+        {
+            title: 'Platform Walkthrough',
+            href: presentation(),
+            icon: Sparkles,
         },
         ...(!isAuthenticated
             ? [

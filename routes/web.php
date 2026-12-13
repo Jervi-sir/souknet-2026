@@ -34,10 +34,12 @@ use App\Http\Controllers\Public\BusinessDirectoryController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\LandingPageController as PublicLandingPageController;
 use App\Http\Controllers\Public\MarketplaceController;
+use App\Http\Controllers\Public\PresentationController;
 use App\Http\Controllers\Public\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/presentation', [PresentationController::class, 'index'])->name('presentation');
 
 // Custom Authentication & Registration (auto-verified email)
 Route::middleware('guest')->group(function (): void {

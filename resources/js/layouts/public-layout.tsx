@@ -4,7 +4,7 @@ import { LanguageSwitcher } from '@/components/souknet/language-switcher';
 import { ThemeToggle } from '@/components/souknet/theme-toggle';
 import { Button } from '@/components/ui/button';
 import CustomerLayout from '@/layouts/customer-layout';
-import { dashboard, home, login } from '@/routes';
+import { dashboard, home, login, presentation } from '@/routes';
 import { dashboard as customerDashboard } from '@/routes/customer';
 import { index as directoryIndex } from '@/routes/directory';
 import { index as marketplaceIndex } from '@/routes/marketplace';
@@ -24,6 +24,7 @@ export function PublicLayout({
     const { auth } = props;
     const isDirectoryActive = url.startsWith(directoryIndex().url);
     const isMarketplaceActive = url.startsWith(marketplaceIndex().url);
+    const isPresentationActive = url.startsWith(presentation().url);
 
     if (auth?.isCustomerOnly) {
         const breadcrumbs = [
@@ -79,6 +80,19 @@ export function PublicLayout({
                                 }`}
                             >
                                 Marketplace
+                            </Link>
+                            <Link
+                                href={presentation().url}
+                                aria-current={
+                                    isPresentationActive ? 'page' : undefined
+                                }
+                                className={`rounded px-2.5 py-1 transition-colors ${
+                                    isPresentationActive
+                                        ? 'bg-accent font-medium text-foreground'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                            >
+                                Presentation
                             </Link>
                         </nav>
                     </div>
