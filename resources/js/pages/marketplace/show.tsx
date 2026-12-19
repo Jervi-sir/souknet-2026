@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
@@ -123,7 +123,11 @@ export default function MarketplaceShow({
         quantity: '1',
         customer_name: '',
         customer_phone: '',
-        wilaya_id: wilayas[15] ? String(wilayas[15].id) : '',
+        wilaya_id: wilayas[15]
+            ? String(wilayas[15].id)
+            : wilayas[0]
+              ? String(wilayas[0].id)
+              : '',
         delivery_address: '',
     });
 
@@ -131,7 +135,10 @@ export default function MarketplaceShow({
         product.variants.find(
             (v) => String(v.id) === form.data.product_variant_id,
         ) ?? product.variants[0];
-    const qty = Math.max(1, Number.parseInt(form.data.quantity || '1', 10));
+    const parsedQty = Number.parseInt(form.data.quantity || '1', 10);
+    const qty = Number.isNaN(parsedQty)
+        ? 1
+        : Math.max(1, Math.min(50, parsedQty));
     const totalMinor = (selectedVariant?.price_minor ?? 0) * qty;
     const inStock =
         !product.track_inventory ||
@@ -151,6 +158,14 @@ export default function MarketplaceShow({
         form.post(checkout(product.ulid).url);
     };
 
+    const handleGoBack = () => {
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            router.visit(index().url);
+        }
+    };
+
     return (
         <PublicLayout>
             <Head title={`${product.name} — Souknet Marketplace`} />
@@ -158,13 +173,14 @@ export default function MarketplaceShow({
             <div className="w-full space-y-10">
                 {/* Breadcrumb */}
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <Link
-                        href={index().url}
-                        className="inline-flex items-center gap-1 hover:text-foreground"
+                    <button
+                        type="button"
+                        onClick={handleGoBack}
+                        className="inline-flex cursor-pointer items-center gap-1 hover:text-foreground"
                     >
                         <ArrowLeft className="size-3.5" />
-                        Marketplace
-                    </Link>
+                        Go back
+                    </button>
                     <span aria-hidden="true">/</span>
                     <span>{product.merchant_name}</span>
                     <span aria-hidden="true">/</span>
@@ -463,6 +479,7 @@ export default function MarketplaceShow({
                                         ))}
                                     </SelectContent>
                                 </Select>
+                                <InputError message={form.errors.wilaya_id} />
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="quantity">Quantity</Label>
@@ -497,7 +514,12 @@ export default function MarketplaceShow({
                                 }
                                 placeholder="Commune, street, or landmark"
                             />
+                            <InputError
+                                message={form.errors.delivery_address}
+                            />
                         </div>
+
+                        <InputError message={form.errors.product_variant_id} />
 
                         <div className="space-y-2 rounded border border-border bg-secondary/40 p-3.5 text-xs">
                             <div className="flex items-center justify-between text-muted-foreground">
@@ -526,12 +548,19 @@ export default function MarketplaceShow({
                             type="submit"
                             className="w-full"
                             size="lg"
-                            disabled={form.processing || !inStock}
+                            disabled={
+                                form.processing ||
+                                !inStock ||
+                                !form.data.product_variant_id ||
+                                !form.data.wilaya_id
+                            }
                         >
                             <CheckCircle2 className="me-1.5 size-4" />
-                            {inStock
-                                ? 'Confirm COD Order'
-                                : 'Currently Out of Stock'}
+                            {form.processing
+                                ? 'Confirming Order...'
+                                : inStock
+                                  ? 'Confirm COD Order'
+                                  : 'Currently Out of Stock'}
                         </Button>
                     </form>
                 </div>

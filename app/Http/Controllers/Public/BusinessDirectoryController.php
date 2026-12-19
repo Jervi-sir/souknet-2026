@@ -7,11 +7,16 @@ namespace App\Http\Controllers\Public;
 use App\Domains\Businesses\Models\BusinessProfile;
 use App\Domains\Catalogs\Models\BusinessCategory;
 use App\Domains\Catalogs\Models\Wilaya;
+use App\Domains\Delivery\Enums\ShipmentStatus;
+use App\Domains\Delivery\Models\Shipment;
+use App\Domains\Orders\Enums\DeliveryStatus;
+use App\Domains\Orders\Models\Order;
 use App\Domains\Organizations\Enums\OrganizationStatus;
 use App\Domains\Products\Enums\ProductStatus;
 use App\Domains\Products\Models\Product;
 use App\Domains\Stores\Enums\StoreStatus;
 use App\Domains\Stores\Models\Store;
+use App\Domains\Stores\Models\StoreProductPublication;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -105,19 +110,45 @@ class BusinessDirectoryController extends Controller
     public function show(BusinessProfile $businessProfile): Response
     {
         abort_unless($businessProfile->is_published, 404);
-        $businessProfile->loadMissing(['organization', 'category:id,name_en', 'wilaya:id,code,name_fr']);
+        $businessProfile->loadMissing(['organization', 'category:id,name_en', 'wilaya:id,code,name_fr', 'commune:id,name_fr']);
         abort_unless($businessProfile->organization !== null && $businessProfile->organization->isActive(), 404);
 
-        $publicStore = Store::query()
-            ->where('organization_id', $businessProfile->organization_id)
-            ->where('status', StoreStatus::Active)
-            ->where('is_published', true)
-            ->first(['name', 'subdomain']);
+        $publicStore = $businessProfile->store_id !== null
+            ? Store::query()
+                ->whereKey($businessProfile->store_id)
+                ->where('organization_id', $businessProfile->organization_id)
+                ->where('status', StoreStatus::Active)
+                ->where('is_published', true)
+                ->first(['id', 'name', 'subdomain'])
+            : Store::query()
+                ->where('organization_id', $businessProfile->organization_id)
+                ->where('status', StoreStatus::Active)
+                ->where('is_published', true)
+                ->first(['id', 'name', 'subdomain']);
 
-        $catalog = Product::query()
+        $catalogQuery = Product::query()
             ->with('variants')
             ->where('organization_id', $businessProfile->organization_id)
-            ->where('status', ProductStatus::Active)
+            ->where('status', ProductStatus::Active);
+
+        if ($businessProfile->store_id !== null) {
+            $hasStorePublications = StoreProductPublication::query()
+                ->where('organization_id', $businessProfile->organization_id)
+                ->where('store_id', $businessProfile->store_id)
+                ->exists();
+
+            if ($hasStorePublications) {
+                $publishedIds = StoreProductPublication::query()
+                    ->where('organization_id', $businessProfile->organization_id)
+                    ->where('store_id', $businessProfile->store_id)
+                    ->where('is_published', true)
+                    ->pluck('product_id');
+
+                $catalogQuery->whereIn('id', $publishedIds);
+            }
+        }
+
+        $catalog = $catalogQuery
             ->orderByDesc('id')
             ->limit(12)
             ->get()
@@ -160,6 +191,49 @@ class BusinessDirectoryController extends Controller
             ])
             ->all();
 
+        $trackRecord = null;
+        if ($businessProfile->show_track_record) {
+            $ordersQuery = Order::query()->where('organization_id', $businessProfile->organization_id);
+            if ($businessProfile->store_id !== null) {
+                $ordersQuery->where('store_id', $businessProfile->store_id);
+            }
+
+            $deliveredCount = (clone $ordersQuery)
+                ->where('delivery_status', DeliveryStatus::Delivered)
+                ->count();
+
+            $shipmentsQuery = Shipment::query()->where('organization_id', $businessProfile->organization_id);
+            if ($businessProfile->store_id !== null) {
+                $shipmentsQuery->whereHas('order', static fn ($q) => $q->where('store_id', $businessProfile->store_id));
+            }
+
+            $completedDelivered = (clone $shipmentsQuery)->where('status', ShipmentStatus::Delivered)->count();
+            $completedFailed = (clone $shipmentsQuery)
+                ->whereIn('status', [ShipmentStatus::Returned, ShipmentStatus::DeliveryFailed])
+                ->count();
+            $totalCompleted = $completedDelivered + $completedFailed;
+
+            $ordersTier = match (true) {
+                $deliveredCount >= 1000 => '1,000+',
+                $deliveredCount >= 500 => '500+',
+                $deliveredCount >= 100 => '100+',
+                $deliveredCount >= 50 => '50+',
+                $deliveredCount >= 10 => '10+',
+                default => (string) $deliveredCount,
+            };
+
+            $trackRecord = [
+                'active_since' => $businessProfile->organization->created_at?->format('M Y'),
+                'orders_fulfilled_tier' => $ordersTier,
+                'delivery_success_rate' => $totalCompleted >= 5
+                    ? (int) round(($completedDelivered / $totalCompleted) * 100)
+                    : null,
+            ];
+        }
+
+        /** @var array<string, mixed> $social */
+        $social = $businessProfile->social_links ?? [];
+
         return Inertia::render('directory/show', [
             'business' => [
                 'slug' => $businessProfile->slug,
@@ -168,7 +242,18 @@ class BusinessDirectoryController extends Controller
                 'description' => $businessProfile->description,
                 'category' => $businessProfile->category?->name_en,
                 'wilaya' => $businessProfile->wilaya !== null ? "{$businessProfile->wilaya->code} - {$businessProfile->wilaya->name_fr}" : null,
+                'commune' => $businessProfile->commune?->name_fr,
                 'address_line' => $businessProfile->address_line,
+                'founded_year' => $businessProfile->founded_year,
+                'team_size' => $businessProfile->team_size,
+                'business_type' => $businessProfile->business_type,
+                'social_links' => [
+                    'instagram' => is_string($social['instagram'] ?? null) ? $social['instagram'] : null,
+                    'facebook' => is_string($social['facebook'] ?? null) ? $social['facebook'] : null,
+                    'tiktok' => is_string($social['tiktok'] ?? null) ? $social['tiktok'] : null,
+                    'whatsapp' => is_string($social['whatsapp'] ?? null) ? $social['whatsapp'] : null,
+                ],
+                'track_record' => $trackRecord,
                 'phone' => $businessProfile->phone,
                 'email' => $businessProfile->email,
                 'website_url' => $businessProfile->website_url,

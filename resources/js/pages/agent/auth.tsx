@@ -79,7 +79,9 @@ export default function AgentAuth({ status }: AgentAuthProps) {
     return (
         <>
             <Head
-                title={mode === 'login' ? 'Agent Sign In' : 'Create Agent Account'}
+                title={
+                    mode === 'login' ? 'Agent Sign In' : 'Create Agent Account'
+                }
             />
 
             <div className="flex flex-col gap-5">

@@ -130,9 +130,21 @@ export default function BusinessDirectoryIndex({
         <PublicLayout>
             <Head title="Algerian Business Directory — Souknet" />
 
-            <div className={isInCustomerDashboard ? 'w-full space-y-5' : 'w-full space-y-10'}>
+            <div
+                className={
+                    isInCustomerDashboard
+                        ? 'w-full space-y-5'
+                        : 'w-full space-y-10'
+                }
+            >
                 {/* Editorial Header + Search */}
-                <section className={isInCustomerDashboard ? 'space-y-4 border-b border-border pb-5' : 'space-y-6 border-b border-border pt-2 pb-8'}>
+                <section
+                    className={
+                        isInCustomerDashboard
+                            ? 'space-y-4 border-b border-border pb-5'
+                            : 'space-y-6 border-b border-border pt-2 pb-8'
+                    }
+                >
                     {!isInCustomerDashboard && (
                         <div className="max-w-2xl space-y-3">
                             <div className="inline-flex items-center gap-2 rounded-[3px] border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">
@@ -142,8 +154,7 @@ export default function BusinessDirectoryIndex({
                             </div>
 
                             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                                Discover verified Algerian brands and
-                                suppliers.
+                                Discover verified Algerian brands and suppliers.
                             </h1>
 
                             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">

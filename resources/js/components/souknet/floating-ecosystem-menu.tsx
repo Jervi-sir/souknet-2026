@@ -1,7 +1,9 @@
 import type { Page } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import {
+    BadgeCheck,
     Compass,
+    FileText,
     Headset,
     LayoutGrid,
     LifeBuoy,
@@ -10,13 +12,17 @@ import {
     ShoppingCart,
     Sparkles,
     Store,
+    Users,
     X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { dashboard, presentation } from '@/routes';
+import { dashboard, login, presentation } from '@/routes';
 import { overview as adminOverview } from '@/routes/admin';
+import { index as adminAuditLogs } from '@/routes/admin/audit-logs';
+import { index as adminBusinesses } from '@/routes/admin/businesses';
+import { index as adminSharedAgents } from '@/routes/admin/shared-agents';
 import { auth as agentAuth } from '@/routes/agent';
 import { workspace as agentConfirmationWorkspace } from '@/routes/agent/confirmation';
 import { workspace as agentFollowupWorkspace } from '@/routes/agent/followup';
@@ -123,6 +129,11 @@ export function FloatingEcosystemMenu({
                       href: agentAuth(),
                       icon: Headset,
                   },
+                  {
+                      title: 'Admin / Merchant Login',
+                      href: login(),
+                      icon: Shield,
+                  },
               ]
             : []),
         ...(isAuthenticated && props.auth?.isConfirmationAgent
@@ -146,9 +157,24 @@ export function FloatingEcosystemMenu({
         ...(isAuthenticated && props.auth?.isPlatformStaff
             ? [
                   {
-                      title: 'Platform Admin',
+                      title: 'Admin Overview',
                       href: adminOverview(),
                       icon: Shield,
+                  },
+                  {
+                      title: 'Business Moderation',
+                      href: adminBusinesses(),
+                      icon: BadgeCheck,
+                  },
+                  {
+                      title: 'Shared Agents',
+                      href: adminSharedAgents(),
+                      icon: Users,
+                  },
+                  {
+                      title: 'Audit Logs',
+                      href: adminAuditLogs(),
+                      icon: FileText,
                   },
               ]
             : []),

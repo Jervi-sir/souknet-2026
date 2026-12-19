@@ -265,6 +265,10 @@ export default function GettingStarted({
 
     const handleCreateStore = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        storeForm.transform((data) => ({
+            ...data,
+            redirect_to: 'getting-started',
+        }));
         storeForm.post(storeStorefront().url, {
             preserveScroll: true,
             onSuccess: () => storeForm.reset(),
@@ -338,7 +342,7 @@ export default function GettingStarted({
         return (
             <>
                 <Head title="Create Your Organization — Setup Guide" />
-                <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col ">
+                <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
                     <div className="mx-auto my-auto w-full max-w-xl animate-in rounded border border-border bg-card p-6 shadow-xs duration-300 fade-in-0 zoom-in-95 slide-in-from-bottom-3 motion-reduce:animate-none sm:p-8">
                         <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
                             <div className="flex items-center gap-3">
@@ -464,7 +468,7 @@ export default function GettingStarted({
     return (
         <>
             <Head title="Setup Guide" />
-            <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3">
+            <div className="flex w-full flex-1 flex-col gap-3">
                 {/* Editorial Hero & Segmented Progress Bar */}
                 <div className="animate-in rounded border border-border bg-card p-6 duration-300 fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -518,21 +522,23 @@ export default function GettingStarted({
                             >
                                 <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-secondary">
                                     <div
-                                        className={`h-full transition-all duration-500 ease-out ${step.done
-                                            ? 'w-full bg-success'
-                                            : activeStep === step.number
-                                                ? 'w-1/2 bg-primary'
-                                                : 'w-0 bg-primary'
-                                            }`}
+                                        className={`h-full transition-all duration-500 ease-out ${
+                                            step.done
+                                                ? 'w-full bg-success'
+                                                : activeStep === step.number
+                                                  ? 'w-1/2 bg-primary'
+                                                  : 'w-0 bg-primary'
+                                        }`}
                                     />
                                 </div>
                                 <span
-                                    className={`hidden text-[11px] transition-colors sm:block ${activeStep === step.number
-                                        ? 'font-semibold text-foreground'
-                                        : step.done
-                                            ? 'text-muted-foreground'
-                                            : 'text-muted-foreground/70'
-                                        }`}
+                                    className={`hidden text-[11px] transition-colors sm:block ${
+                                        activeStep === step.number
+                                            ? 'font-semibold text-foreground'
+                                            : step.done
+                                              ? 'text-muted-foreground'
+                                              : 'text-muted-foreground/70'
+                                    }`}
                                 >
                                     {step.number}. {step.title}
                                 </span>
@@ -542,11 +548,11 @@ export default function GettingStarted({
                 </div>
 
                 {/* 2-Column Stepper + Interactive Stage */}
-                <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+                <div className="grid gap-3 lg:grid-cols-12 lg:items-start">
                     {/* Left Column: Interactive Stepper Rail */}
                     <nav
                         aria-label="Onboarding steps"
-                        className="space-y-2 lg:col-span-4"
+                        className="space-y-2 lg:col-span-3"
                     >
                         {steps.map((step) => {
                             const Icon = step.icon;
@@ -558,22 +564,24 @@ export default function GettingStarted({
                                     type="button"
                                     disabled={step.locked}
                                     onClick={() => setActiveStep(step.number)}
-                                    className={`flex w-full items-center gap-3.5 rounded border p-3.5 text-start transition-all duration-200 ${isActive
-                                        ? 'border-primary bg-card shadow-xs'
-                                        : step.done
-                                            ? 'border-border bg-card/70 hover:border-primary/40 hover:bg-card'
-                                            : step.locked
+                                    className={`flex w-full items-center gap-3.5 rounded border p-3.5 text-start transition-all duration-200 ${
+                                        isActive
+                                            ? 'border-primary bg-card shadow-xs'
+                                            : step.done
+                                              ? 'border-border bg-card/70 hover:border-primary/40 hover:bg-card'
+                                              : step.locked
                                                 ? 'cursor-not-allowed border-border/60 bg-secondary/20 opacity-55'
                                                 : 'border-border bg-card/70 hover:border-primary/40 hover:bg-card'
-                                        }`}
+                                    }`}
                                 >
                                     <div
-                                        className={`flex size-9 shrink-0 items-center justify-center rounded border transition-all duration-200 ${step.done
-                                            ? 'border-success/30 bg-success/10 text-success'
-                                            : isActive
-                                                ? 'border-primary bg-primary text-primary-foreground'
-                                                : 'border-border bg-secondary text-muted-foreground'
-                                            }`}
+                                        className={`flex size-9 shrink-0 items-center justify-center rounded border transition-all duration-200 ${
+                                            step.done
+                                                ? 'border-success/30 bg-success/10 text-success'
+                                                : isActive
+                                                  ? 'border-primary bg-primary text-primary-foreground'
+                                                  : 'border-border bg-secondary text-muted-foreground'
+                                        }`}
                                     >
                                         {step.done ? (
                                             <Check className="size-4 animate-in duration-200 zoom-in-75" />
@@ -585,10 +593,11 @@ export default function GettingStarted({
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center justify-between gap-2">
                                             <span
-                                                className={`truncate text-sm font-medium ${isActive
-                                                    ? 'text-foreground'
-                                                    : 'text-foreground/85'
-                                                    }`}
+                                                className={`truncate text-sm font-medium ${
+                                                    isActive
+                                                        ? 'text-foreground'
+                                                        : 'text-foreground/85'
+                                                }`}
                                             >
                                                 {step.number}. {step.title}
                                             </span>
@@ -608,7 +617,7 @@ export default function GettingStarted({
                     </nav>
 
                     {/* Right Column: Animated Active Step Stage */}
-                    <div className="lg:col-span-8">
+                    <div className="lg:col-span-9">
                         <div
                             key={activeStep}
                             className="animate-in rounded border border-border bg-card p-6 duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none"
@@ -698,7 +707,7 @@ export default function GettingStarted({
                                     </div>
 
                                     {progress.has_store &&
-                                        progress.first_store ? (
+                                    progress.first_store ? (
                                         <div className="flex flex-col justify-between gap-4 rounded border border-border bg-secondary/40 p-4 sm:flex-row sm:items-center">
                                             <div className="flex items-center gap-3">
                                                 <CheckCircle2 className="size-5 text-success" />
@@ -931,7 +940,7 @@ export default function GettingStarted({
                                                         }{' '}
                                                         product
                                                         {progress.products_count ===
-                                                            1
+                                                        1
                                                             ? ''
                                                             : 's'}{' '}
                                                         with tracked inventory
@@ -1147,30 +1156,31 @@ export default function GettingStarted({
                                             onClick={() =>
                                                 setActiveChannel('directory')
                                             }
-                                            className={`group rounded border p-4 text-start transition-all duration-150 ${activeChannel === 'directory'
-                                                ? 'border-primary bg-card shadow-xs'
-                                                : 'border-border bg-secondary/25 hover:border-primary/60 hover:bg-card'
-                                                }`}
+                                            className={`group rounded border p-4 text-start transition-all duration-150 ${
+                                                activeChannel === 'directory'
+                                                    ? 'border-primary bg-card shadow-xs'
+                                                    : 'border-border bg-secondary/25 hover:border-primary/60 hover:bg-card'
+                                            }`}
                                         >
                                             <div className="flex items-center justify-between gap-2">
                                                 <Building2 className="size-5 text-primary" />
                                                 {channelDecisions.directory !==
                                                     'pending' && (
-                                                        <StatusBadge
-                                                            label={
-                                                                channelDecisions.directory ===
-                                                                    'done'
-                                                                    ? 'Published'
-                                                                    : 'Later'
-                                                            }
-                                                            tone={
-                                                                channelDecisions.directory ===
-                                                                    'done'
-                                                                    ? 'success'
-                                                                    : 'neutral'
-                                                            }
-                                                        />
-                                                    )}
+                                                    <StatusBadge
+                                                        label={
+                                                            channelDecisions.directory ===
+                                                            'done'
+                                                                ? 'Published'
+                                                                : 'Later'
+                                                        }
+                                                        tone={
+                                                            channelDecisions.directory ===
+                                                            'done'
+                                                                ? 'success'
+                                                                : 'neutral'
+                                                        }
+                                                    />
+                                                )}
                                             </div>
                                             <h3 className="mt-3 text-sm font-semibold text-foreground group-hover:text-primary">
                                                 Business Directory
@@ -1186,30 +1196,31 @@ export default function GettingStarted({
                                             onClick={() =>
                                                 setActiveChannel('marketplace')
                                             }
-                                            className={`group rounded border p-4 text-start transition-all duration-150 ${activeChannel === 'marketplace'
-                                                ? 'border-primary bg-card shadow-xs'
-                                                : 'border-border bg-secondary/25 hover:border-primary/60 hover:bg-card'
-                                                }`}
+                                            className={`group rounded border p-4 text-start transition-all duration-150 ${
+                                                activeChannel === 'marketplace'
+                                                    ? 'border-primary bg-card shadow-xs'
+                                                    : 'border-border bg-secondary/25 hover:border-primary/60 hover:bg-card'
+                                            }`}
                                         >
                                             <div className="flex items-center justify-between gap-2">
                                                 <ShoppingBag className="size-5 text-primary" />
                                                 {channelDecisions.marketplace !==
                                                     'pending' && (
-                                                        <StatusBadge
-                                                            label={
-                                                                channelDecisions.marketplace ===
-                                                                    'done'
-                                                                    ? 'Confirmed'
-                                                                    : 'Later'
-                                                            }
-                                                            tone={
-                                                                channelDecisions.marketplace ===
-                                                                    'done'
-                                                                    ? 'success'
-                                                                    : 'neutral'
-                                                            }
-                                                        />
-                                                    )}
+                                                    <StatusBadge
+                                                        label={
+                                                            channelDecisions.marketplace ===
+                                                            'done'
+                                                                ? 'Confirmed'
+                                                                : 'Later'
+                                                        }
+                                                        tone={
+                                                            channelDecisions.marketplace ===
+                                                            'done'
+                                                                ? 'success'
+                                                                : 'neutral'
+                                                        }
+                                                    />
+                                                )}
                                             </div>
                                             <h3 className="mt-3 text-sm font-semibold text-foreground group-hover:text-primary">
                                                 Marketplace Opt-In
@@ -1225,30 +1236,31 @@ export default function GettingStarted({
                                             onClick={() =>
                                                 setActiveChannel('landing_page')
                                             }
-                                            className={`group rounded border p-4 text-start transition-all duration-150 ${activeChannel === 'landing_page'
-                                                ? 'border-primary bg-card shadow-xs'
-                                                : 'border-border bg-secondary/25 hover:border-primary/60 hover:bg-card'
-                                                }`}
+                                            className={`group rounded border p-4 text-start transition-all duration-150 ${
+                                                activeChannel === 'landing_page'
+                                                    ? 'border-primary bg-card shadow-xs'
+                                                    : 'border-border bg-secondary/25 hover:border-primary/60 hover:bg-card'
+                                            }`}
                                         >
                                             <div className="flex items-center justify-between gap-2">
                                                 <Megaphone className="size-5 text-primary" />
                                                 {channelDecisions.landing_page !==
                                                     'pending' && (
-                                                        <StatusBadge
-                                                            label={
-                                                                channelDecisions.landing_page ===
-                                                                    'done'
-                                                                    ? 'Created'
-                                                                    : 'Later'
-                                                            }
-                                                            tone={
-                                                                channelDecisions.landing_page ===
-                                                                    'done'
-                                                                    ? 'success'
-                                                                    : 'neutral'
-                                                            }
-                                                        />
-                                                    )}
+                                                    <StatusBadge
+                                                        label={
+                                                            channelDecisions.landing_page ===
+                                                            'done'
+                                                                ? 'Created'
+                                                                : 'Later'
+                                                        }
+                                                        tone={
+                                                            channelDecisions.landing_page ===
+                                                            'done'
+                                                                ? 'success'
+                                                                : 'neutral'
+                                                        }
+                                                    />
+                                                )}
                                             </div>
                                             <h3 className="mt-3 text-sm font-semibold text-foreground group-hover:text-primary">
                                                 Campaign Landing Page

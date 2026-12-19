@@ -133,10 +133,7 @@ export default function StorefrontBuilderEdit({
     return (
         <>
             <Head title={`Edit ${design.name} — Storefront Builder`} />
-            <form
-                onSubmit={handleSave}
-                className="flex flex-1 flex-col gap-4 "
-            >
+            <form onSubmit={handleSave} className="flex flex-1 flex-col gap-4">
                 {/* Top Builder Toolbar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-card px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -173,10 +170,11 @@ export default function StorefrontBuilderEdit({
                             <button
                                 type="button"
                                 onClick={() => setViewport('desktop')}
-                                className={`inline-flex items-center gap-1 rounded-[3px] px-2.5 py-1 text-xs font-medium ${viewport === 'desktop'
+                                className={`inline-flex items-center gap-1 rounded-[3px] px-2.5 py-1 text-xs font-medium ${
+                                    viewport === 'desktop'
                                         ? 'bg-background text-foreground shadow-xs'
                                         : 'text-muted-foreground'
-                                    }`}
+                                }`}
                             >
                                 <Monitor className="size-3.5" />
                                 Desktop
@@ -184,10 +182,11 @@ export default function StorefrontBuilderEdit({
                             <button
                                 type="button"
                                 onClick={() => setViewport('mobile')}
-                                className={`inline-flex items-center gap-1 rounded-[3px] px-2.5 py-1 text-xs font-medium ${viewport === 'mobile'
+                                className={`inline-flex items-center gap-1 rounded-[3px] px-2.5 py-1 text-xs font-medium ${
+                                    viewport === 'mobile'
                                         ? 'bg-background text-foreground shadow-xs'
                                         : 'text-muted-foreground'
-                                    }`}
+                                }`}
                             >
                                 <Smartphone className="size-3.5" />
                                 Mobile
@@ -251,10 +250,11 @@ export default function StorefrontBuilderEdit({
                                     key={key}
                                     type="button"
                                     onClick={() => setActiveTab(key)}
-                                    className={`rounded-[3px] py-1.5 font-medium transition-colors ${activeTab === key
+                                    className={`rounded-[3px] py-1.5 font-medium transition-colors ${
+                                        activeTab === key
                                             ? 'bg-background text-foreground shadow-xs'
                                             : 'text-muted-foreground hover:text-foreground'
-                                        }`}
+                                    }`}
                                 >
                                     {label}
                                 </button>
@@ -322,11 +322,12 @@ export default function StorefrontBuilderEdit({
                                                     )
                                                 }
                                                 style={{ backgroundColor: hex }}
-                                                className={`size-7 rounded-[3px] border ${form.data.primary_color ===
-                                                        hex
+                                                className={`size-7 rounded-[3px] border ${
+                                                    form.data.primary_color ===
+                                                    hex
                                                         ? 'border-foreground ring-2 ring-foreground/40'
                                                         : 'border-border'
-                                                    }`}
+                                                }`}
                                             />
                                         ))}
                                         <Input
@@ -627,10 +628,11 @@ export default function StorefrontBuilderEdit({
                     <div className="lg:col-span-7">
                         <div className="rounded border border-border bg-secondary/40 p-4">
                             <div
-                                className={`mx-auto overflow-hidden rounded border border-border bg-background transition-all duration-300 ${viewport === 'mobile'
+                                className={`mx-auto overflow-hidden rounded border border-border bg-background transition-all duration-300 ${
+                                    viewport === 'mobile'
                                         ? 'max-w-[390px]'
                                         : 'w-full'
-                                    }`}
+                                }`}
                             >
                                 {/* Announcement Preview */}
                                 {sections.announcement.enabled &&
@@ -660,11 +662,12 @@ export default function StorefrontBuilderEdit({
                                     {/* Hero Preview */}
                                     {sections.hero.enabled && (
                                         <div
-                                            className={`rounded border border-border bg-card p-6 ${sections.hero.alignment ===
-                                                    'center'
+                                            className={`rounded border border-border bg-card p-6 ${
+                                                sections.hero.alignment ===
+                                                'center'
                                                     ? 'text-center'
                                                     : 'text-start'
-                                                }`}
+                                            }`}
                                         >
                                             {sections.hero.eyebrow && (
                                                 <div
@@ -735,31 +738,32 @@ export default function StorefrontBuilderEdit({
                                                 {sections.catalog.title}
                                             </h3>
                                             <div
-                                                className={`grid gap-3 ${viewport === 'mobile'
+                                                className={`grid gap-3 ${
+                                                    viewport === 'mobile'
                                                         ? 'grid-cols-1'
                                                         : sections.catalog
-                                                            .columns === 2
-                                                            ? 'grid-cols-2'
-                                                            : sections.catalog
-                                                                .columns === 4
-                                                                ? 'grid-cols-4'
-                                                                : 'grid-cols-3'
-                                                    }`}
+                                                                .columns === 2
+                                                          ? 'grid-cols-2'
+                                                          : sections.catalog
+                                                                  .columns === 4
+                                                            ? 'grid-cols-4'
+                                                            : 'grid-cols-3'
+                                                }`}
                                             >
                                                 {(previewProducts.length > 0
                                                     ? previewProducts
                                                     : [
-                                                        {
-                                                            slug: 'sample-1',
-                                                            name: 'Sample Product',
-                                                            description:
-                                                                'Add products to preview real items.',
-                                                            image_url: null,
-                                                            price_minor: 280000,
-                                                            currency_code:
-                                                                'DZD',
-                                                        },
-                                                    ]
+                                                          {
+                                                              slug: 'sample-1',
+                                                              name: 'Sample Product',
+                                                              description:
+                                                                  'Add products to preview real items.',
+                                                              image_url: null,
+                                                              price_minor: 280000,
+                                                              currency_code:
+                                                                  'DZD',
+                                                          },
+                                                      ]
                                                 ).map((p) => (
                                                     <div
                                                         key={p.slug}

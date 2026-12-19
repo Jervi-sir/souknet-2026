@@ -2,10 +2,9 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     CheckCircle2,
     Headset,
+    History,
     LayoutGrid,
     LifeBuoy,
-    Palette,
-    ShieldCheck,
     UserCog,
 } from 'lucide-react';
 import { NavMain } from '@/components/nav-main';
@@ -29,9 +28,7 @@ import {
     resolved as agentFollowupResolved,
     workspace as agentFollowupWorkspace,
 } from '@/routes/agent/followup';
-import { edit as appearanceEdit } from '@/routes/appearance';
 import { edit as profileEdit } from '@/routes/profile';
-import { edit as securityEdit } from '@/routes/security';
 import type { NavItem } from '@/types';
 
 export function AgentSidebar() {
@@ -50,6 +47,11 @@ export function AgentSidebar() {
                       title: 'Confirmed Orders',
                       href: agentConfirmationConfirmed(),
                       icon: CheckCircle2,
+                  },
+                  {
+                      title: 'Call History',
+                      href: '/agent/confirmation/history',
+                      icon: History,
                   },
               ]
             : []),
@@ -75,19 +77,14 @@ export function AgentSidebar() {
             href: profileEdit(),
             icon: UserCog,
         },
-        {
-            title: 'Security & 2FA',
-            href: securityEdit(),
-            icon: ShieldCheck,
-        },
         ...(hasOrg && auth.isPlatformStaff
             ? [
-                {
-                    title: 'Merchant Dashboard',
-                    href: dashboard(),
-                    icon: LayoutGrid,
-                },
-            ]
+                  {
+                      title: 'Merchant Dashboard',
+                      href: dashboard(),
+                      icon: LayoutGrid,
+                  },
+              ]
             : []),
     ];
 

@@ -1,13 +1,19 @@
+import { useEffect } from 'react';
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { CustomerSidebar } from '@/components/customer-sidebar';
+import { rememberEcosystem } from '@/layouts/ecosystem-layout';
 import type { AppLayoutProps } from '@/types';
 
 export default function CustomerLayout({
     children,
     breadcrumbs = [],
 }: AppLayoutProps) {
+    useEffect(() => {
+        rememberEcosystem('customer');
+    }, []);
+
     return (
         <AppShell variant="sidebar">
             <CustomerSidebar />

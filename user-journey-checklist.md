@@ -18,11 +18,11 @@
 
 - [x] **1.1 Editorial Homepage** (`/`)
     - [x] Live ecosystem stats display `58` wilayas, `2` published businesses, and `6` marketplace products.
-    - [ ] Clicking a featured product navigates to `/marketplace/{ulid}`.
-    - [ ] Clicking a featured business navigates to `/directory/{slug}`.
-- [ ] **1.2 Business Directory** (`/directory`)
-    - [ ] Search/filter by wilaya and category returns matching businesses.
-    - [ ] Opening `/directory/atlas-leather-algiers` displays the **Verified** badge, Algiers location, tagline, and contact details.
+    - [x] Clicking a featured product navigates to `/marketplace/{ulid}`.
+    - [x] Clicking a featured business navigates to `/directory/{slug}`.
+- [x] **1.2 Business Directory** (`/directory`)
+    - [x] Search/filter by wilaya and category returns matching businesses.
+    - [x] Opening `/directory/atlas-leather-algiers` displays the **Verified** badge, Algiers location, tagline, and contact details.
 - [ ] **1.3 Storefront COD Checkout** (`/s/atlas-leather`)
     - [ ] Open **Artisanal Leather Wallet**, choose quantity `1`, enter customer name, Algerian phone (e.g. `0550123456`), and wilaya, and submit.
     - [ ] Redirects to `/s/atlas-leather/orders/{ulid}` with the generated order reference and `DZD` total.

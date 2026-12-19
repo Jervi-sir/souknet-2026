@@ -4,6 +4,7 @@ import {
     Banknote,
     Boxes,
     CreditCard,
+    Globe,
     LayoutGrid,
     Megaphone,
     Package,
@@ -13,7 +14,6 @@ import {
     Plus,
     Settings,
     ShoppingBag,
-    Store,
     Truck,
     UserRound,
 } from 'lucide-react';
@@ -100,6 +100,11 @@ export function AppSidebar() {
                   },
                   ...(currentStore
                       ? [
+                            {
+                                title: 'Directory Listing',
+                                href: `/dashboard/stores/${currentStore.ulid}/directory`,
+                                icon: Globe,
+                            },
                             {
                                 title: 'Store Settings',
                                 href: storeSettings(currentStore.ulid),

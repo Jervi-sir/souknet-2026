@@ -134,7 +134,7 @@ export default function FollowUpAgentWorkspace({
     return (
         <>
             <Head title="Follow-Up Agent Workspace" />
-            <div className="flex flex-1 flex-col gap-5 ">
+            <div className="flex flex-1 flex-col gap-5">
                 <PageHeader
                     title="Follow-Up Workspace"
                     description={
@@ -267,10 +267,11 @@ export default function FollowUpAgentWorkspace({
                                     key={c.ulid}
                                     type="button"
                                     onClick={() => setSelectedUlid(c.ulid)}
-                                    className={`w-full rounded border p-3 text-start ${c.ulid === activeCase.ulid
+                                    className={`w-full rounded border p-3 text-start ${
+                                        c.ulid === activeCase.ulid
                                             ? 'border-primary bg-accent/50'
                                             : 'border-border bg-card hover:bg-secondary/40'
-                                        }`}
+                                    }`}
                                 >
                                     <div
                                         dir="ltr"
@@ -442,7 +443,7 @@ export default function FollowUpAgentWorkspace({
                                     Carrier Tracking History
                                 </h3>
                                 {activeCase.shipment &&
-                                    activeCase.shipment.events.length > 0 ? (
+                                activeCase.shipment.events.length > 0 ? (
                                     <ul className="mt-3 space-y-2 border-s border-border ps-3 text-xs">
                                         {activeCase.shipment.events.map(
                                             (ev) => (

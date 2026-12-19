@@ -56,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (! app()->runningUnitTests()) {
+        if (app()->isProduction()) {
             URL::forceScheme('https');
         }
 

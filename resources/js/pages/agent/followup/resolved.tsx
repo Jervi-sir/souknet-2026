@@ -4,10 +4,7 @@ import { EmptyState } from '@/components/souknet/empty-state';
 import { MoneyDisplay } from '@/components/souknet/money-display';
 import { PageHeader } from '@/components/souknet/page-header';
 import { StatusBadge } from '@/components/souknet/status-badge';
-import {
-    resolved as resolvedRoute,
-    workspace,
-} from '@/routes/agent/followup';
+import { resolved as resolvedRoute, workspace } from '@/routes/agent/followup';
 
 type ResolvedFollowUpEntry = {
     id: number;

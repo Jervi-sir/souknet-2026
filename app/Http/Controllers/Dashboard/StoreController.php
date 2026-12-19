@@ -115,6 +115,15 @@ class StoreController extends Controller
 
         $request->session()->put(TenantContext::STORE_SESSION_KEY, $store->id);
 
+        if (
+            $request->input('redirect_to') === 'getting-started'
+            || str_contains((string) $request->headers->get('referer'), '/dashboard/getting-started')
+        ) {
+            return redirect()
+                ->route('dashboard.getting-started')
+                ->with('status', "Store \"{$store->name}\" created.");
+        }
+
         return redirect()
             ->route('dashboard')
             ->with('status', "Store \"{$store->name}\" created.");

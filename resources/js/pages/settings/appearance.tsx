@@ -1,11 +1,19 @@
 import { Head } from '@inertiajs/react';
 import AppearanceTabs from '@/components/appearance-tabs';
 import Heading from '@/components/heading';
+import SettingsLayout from './layout';
 import { edit as editAppearance } from '@/routes/appearance';
 
 export default function Appearance() {
     return (
-        <>
+        <SettingsLayout
+            breadcrumbs={[
+                {
+                    title: 'Appearance settings',
+                    href: editAppearance(),
+                },
+            ]}
+        >
             <Head title="Appearance settings" />
 
             <h1 className="sr-only">Appearance settings</h1>
@@ -18,15 +26,6 @@ export default function Appearance() {
                 />
                 <AppearanceTabs />
             </div>
-        </>
+        </SettingsLayout>
     );
 }
-
-Appearance.layout = {
-    breadcrumbs: [
-        {
-            title: 'Appearance settings',
-            href: editAppearance(),
-        },
-    ],
-};

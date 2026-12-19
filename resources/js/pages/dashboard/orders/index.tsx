@@ -136,7 +136,7 @@ export default function OrdersIndex({ orders, canCreate }: OrdersIndexProps) {
                                                 label={order.fulfillment_status}
                                                 tone={
                                                     order.fulfillment_status ===
-                                                        'fulfilled'
+                                                    'fulfilled'
                                                         ? 'success'
                                                         : 'info'
                                                 }

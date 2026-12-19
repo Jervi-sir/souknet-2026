@@ -193,7 +193,7 @@ export default function AdminSharedAgents({ agents }: AdminSharedAgentsProps) {
                                                 label={agent.availability}
                                                 tone={
                                                     agent.availability ===
-                                                        'available'
+                                                    'available'
                                                         ? 'success'
                                                         : 'neutral'
                                                 }

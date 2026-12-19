@@ -156,11 +156,39 @@
 }
 
 @layer base {
-    html {
-        scrollbar-gutter: stable;
+    :root {
+        --scrollbar-thumb: color-mix(
+            in srgb,
+            var(--muted-foreground) 45%,
+            transparent
+        );
+        --scrollbar-track: transparent /* var(--muted-foreground) 2%; */;
     }
+
     * {
         @apply border-border outline-ring/50;
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @supports not (scrollbar-color: auto) {
+        * {
+            scrollbar-width: auto;
+        }
+
+        *::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 9999px;
+        }
     }
 
     body {

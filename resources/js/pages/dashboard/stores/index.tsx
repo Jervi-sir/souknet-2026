@@ -38,7 +38,7 @@ export default function StoresIndex({ stores, canCreate }: StoresIndexProps) {
     return (
         <>
             <Head title="Organization Stores" />
-            <div className="flex flex-1 flex-col gap-4 ">
+            <div className="flex flex-1 flex-col gap-4">
                 <PageHeader
                     title="Organization Stores"
                     description="View and manage stores owned by this organization. Open a store to access its dashboard, storefront, or settings."

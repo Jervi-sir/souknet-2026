@@ -238,7 +238,7 @@ export default function FollowUpDashboard({
                                                 label={c.status}
                                                 tone={
                                                     c.status === 'resolved' ||
-                                                        c.status === 'closed'
+                                                    c.status === 'closed'
                                                         ? 'success'
                                                         : 'warning'
                                                 }

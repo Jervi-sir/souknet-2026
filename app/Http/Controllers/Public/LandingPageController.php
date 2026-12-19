@@ -142,6 +142,12 @@ class LandingPageController extends Controller
             ]),
         ]);
 
+        if ($request->user() !== null && $order->customer_email === null && $request->user()->email !== '') {
+            $order->update(['customer_email' => $request->user()->email]);
+        } else {
+            $request->session()->put('recent_guest_order_ulid', $order->ulid);
+        }
+
         return redirect()->route('public.orders.track', $order->ulid);
     }
 }

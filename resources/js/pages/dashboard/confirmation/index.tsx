@@ -287,7 +287,7 @@ export default function ConfirmationDashboard({
                                                 label={agent.availability}
                                                 tone={
                                                     agent.availability ===
-                                                        'available'
+                                                    'available'
                                                         ? 'success'
                                                         : 'neutral'
                                                 }
@@ -367,11 +367,11 @@ export default function ConfirmationDashboard({
                                                     task.status === 'confirmed'
                                                         ? 'success'
                                                         : task.status ===
-                                                            'rejected' ||
+                                                                'rejected' ||
                                                             task.status ===
-                                                            'exhausted'
-                                                            ? 'destructive'
-                                                            : 'info'
+                                                                'exhausted'
+                                                          ? 'destructive'
+                                                          : 'info'
                                                 }
                                             />
                                         </td>

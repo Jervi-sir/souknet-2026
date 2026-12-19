@@ -1,12 +1,5 @@
 import { Link } from '@inertiajs/react';
-import {
-    Palette,
-    ShieldCheck,
-    ShoppingBag,
-    ShoppingCart,
-    Store,
-    UserCog,
-} from 'lucide-react';
+import { ShoppingBag, ShoppingCart, Store, UserCog } from 'lucide-react';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { LanguageSwitcher } from '@/components/souknet/language-switcher';
@@ -19,12 +12,10 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { edit as appearanceEdit } from '@/routes/appearance';
 import { dashboard as customerDashboard } from '@/routes/customer';
 import { index as directoryIndex } from '@/routes/directory';
 import { index as marketplaceIndex } from '@/routes/marketplace';
 import { edit as profileEdit } from '@/routes/profile';
-import { edit as securityEdit } from '@/routes/security';
 import type { NavItem } from '@/types';
 
 export function CustomerSidebar() {
@@ -51,16 +42,6 @@ export function CustomerSidebar() {
             title: 'Profile Settings',
             href: profileEdit(),
             icon: UserCog,
-        },
-        {
-            title: 'Security & 2FA',
-            href: securityEdit(),
-            icon: ShieldCheck,
-        },
-        {
-            title: 'Appearance',
-            href: appearanceEdit(),
-            icon: Palette,
         },
     ];
 

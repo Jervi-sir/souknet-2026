@@ -28,12 +28,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { dashboard } from '@/routes';
-import {
-    cancel,
-    fulfillment,
-    index,
-    update,
-} from '@/routes/dashboard/orders';
+import { cancel, fulfillment, index, update } from '@/routes/dashboard/orders';
 import { edit as editProduct } from '@/routes/dashboard/products';
 
 type OrderItemRow = {
@@ -96,7 +91,7 @@ type OrderDetailProps = {
         wilaya_name: string | null;
         commune_id: number | null;
         commune_name: string | null;
-        delivery_type: 'home' | 'desk' | string;
+        delivery_type: 'home' | 'desk' | (string & {});
         desk_name: string | null;
         delivery_address: string | null;
         subtotal_minor: number;
@@ -939,7 +934,10 @@ export default function OrderShow({
                                         <Select
                                             value={form.data.wilaya_id}
                                             onValueChange={(value) => {
-                                                form.setData('wilaya_id', value);
+                                                form.setData(
+                                                    'wilaya_id',
+                                                    value,
+                                                );
                                                 form.setData('commune_id', '');
                                             }}
                                         >

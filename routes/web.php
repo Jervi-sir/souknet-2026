@@ -26,6 +26,7 @@ use App\Http\Controllers\Dashboard\NotificationController;
 use App\Http\Controllers\Dashboard\OrderController;
 use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\StoreController;
+use App\Http\Controllers\Dashboard\StoreDirectoryController;
 use App\Http\Controllers\Dashboard\StorefrontBuilderController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Organizations\OrganizationController;
@@ -142,6 +143,8 @@ Route::middleware(['auth', 'verified', 'tenant:required'])->prefix('dashboard')-
     Route::post('stores', [StoreController::class, 'store'])->name('stores.store');
     Route::post('stores/switch', [StoreController::class, 'switch'])->name('stores.switch');
     Route::get('stores/{store}/settings', [StoreController::class, 'settings'])->name('stores.settings');
+    Route::get('stores/{store}/directory', [StoreDirectoryController::class, 'edit'])->name('stores.directory.edit');
+    Route::put('stores/{store}/directory', [StoreDirectoryController::class, 'upsert'])->name('stores.directory.upsert');
     Route::patch('stores/{store}', [StoreController::class, 'update'])->name('stores.update');
     Route::delete('stores/{store}', [StoreController::class, 'destroy'])->name('stores.destroy');
     Route::patch('stores/{store}/toggle-status', [StoreController::class, 'toggleStatus'])->name('stores.toggle-status');
@@ -215,9 +218,12 @@ Route::middleware(['auth', 'verified', 'tenant:required'])->prefix('dashboard')-
 Route::middleware(['auth', 'verified'])->prefix('agent')->name('agent.')->group(function (): void {
     Route::get('confirmation', [ConfirmationWorkspaceController::class, 'index'])->name('confirmation.workspace');
     Route::get('confirmation/confirmed', [ConfirmationWorkspaceController::class, 'confirmed'])->name('confirmation.confirmed');
+    Route::get('confirmation/history', [ConfirmationWorkspaceController::class, 'history'])->name('confirmation.history');
     Route::post('confirmation/demo-assign', [ConfirmationWorkspaceController::class, 'demoAssign'])->name('confirmation.demo-assign');
     Route::patch('availability', [ConfirmationWorkspaceController::class, 'updateAvailability'])->name('availability.update');
     Route::post('confirmation/{task}/start', [ConfirmationWorkspaceController::class, 'startTask'])->name('confirmation.start');
+    Route::patch('confirmation/{task}/items', [ConfirmationWorkspaceController::class, 'updateOrderItems'])->name('confirmation.items.update');
+    Route::patch('confirmation/{task}/delivery', [ConfirmationWorkspaceController::class, 'updateDeliveryDetails'])->name('confirmation.delivery.update');
     Route::post('confirmation/{task}/attempts', [ConfirmationWorkspaceController::class, 'recordAttempt'])->name('confirmation.attempts.store');
 
     Route::get('followup', [FollowUpWorkspaceController::class, 'index'])->name('followup.workspace');

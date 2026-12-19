@@ -153,9 +153,21 @@ export default function MarketplaceIndex({
         <PublicLayout>
             <Head title="Souknet Marketplace" />
 
-            <div className={isInCustomerDashboard ? 'w-full space-y-5' : 'w-full space-y-10'}>
+            <div
+                className={
+                    isInCustomerDashboard
+                        ? 'w-full space-y-5'
+                        : 'w-full space-y-10'
+                }
+            >
                 {/* Editorial Header + Search */}
-                <section className={isInCustomerDashboard ? 'space-y-4 border-b border-border pb-5' : 'space-y-6 border-b border-border pt-2 pb-8'}>
+                <section
+                    className={
+                        isInCustomerDashboard
+                            ? 'space-y-4 border-b border-border pb-5'
+                            : 'space-y-6 border-b border-border pt-2 pb-8'
+                    }
+                >
                     {!isInCustomerDashboard && (
                         <div className="max-w-2xl space-y-3">
                             <div className="inline-flex items-center gap-2 rounded-[3px] border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground">

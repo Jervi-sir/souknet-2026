@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Customer;
 
 use App\Domains\Customers\Support\AlgerianPhoneNormalizer;
+use App\Domains\Orders\Models\Order;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -22,8 +23,26 @@ class CustomerAuthController extends Controller
 {
     public function create(Request $request): Response
     {
+        $prefill = null;
+        $recentOrderUlid = $request->session()->get('recent_guest_order_ulid');
+        if (is_string($recentOrderUlid) && $recentOrderUlid !== '') {
+            $recentOrder = Order::query()
+                ->where('ulid', $recentOrderUlid)
+                ->first(['ulid', 'reference', 'customer_name', 'customer_phone']);
+
+            if ($recentOrder !== null) {
+                $prefill = [
+                    'name' => $recentOrder->customer_name,
+                    'phone' => $recentOrder->customer_phone,
+                    'order_reference' => $recentOrder->reference,
+                ];
+            }
+        }
+
         return Inertia::render('customer/auth', [
             'status' => $request->session()->get('status'),
+            'initialMode' => $request->query('mode') === 'register' ? 'register' : 'login',
+            'prefill' => $prefill,
         ]);
     }
 
@@ -62,6 +81,7 @@ class CustomerAuthController extends Controller
         RateLimiter::clear($throttleKey);
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+        $this->claimRecentGuestOrder($request, $user);
 
         return redirect()->intended(route('customer.dashboard', absolute: false));
     }
@@ -86,7 +106,25 @@ class CustomerAuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $this->claimRecentGuestOrder($request, $user);
 
         return redirect()->route('customer.dashboard');
+    }
+
+    private function claimRecentGuestOrder(Request $request, User $user): void
+    {
+        $ulid = $request->session()->pull('recent_guest_order_ulid');
+        if (! is_string($ulid) || $ulid === '') {
+            return;
+        }
+
+        $order = Order::query()->where('ulid', $ulid)->first();
+        if ($order === null) {
+            return;
+        }
+
+        if ($order->customer_email === null && $user->email !== '') {
+            $order->update(['customer_email' => $user->email]);
+        }
     }
 }

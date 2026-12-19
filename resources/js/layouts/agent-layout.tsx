@@ -1,13 +1,19 @@
+import { useEffect } from 'react';
 import { AgentSidebar } from '@/components/agent-sidebar';
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
+import { rememberEcosystem } from '@/layouts/ecosystem-layout';
 import type { AppLayoutProps } from '@/types';
 
 export default function AgentLayout({
     children,
     breadcrumbs = [],
 }: AppLayoutProps) {
+    useEffect(() => {
+        rememberEcosystem('agent');
+    }, []);
+
     return (
         <AppShell variant="sidebar">
             <AgentSidebar />

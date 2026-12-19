@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Public;
 use App\Domains\Businesses\Models\BusinessProfile;
 use App\Domains\Catalogs\Models\Wilaya;
 use App\Domains\Inventory\Exceptions\InsufficientStockException;
+use App\Domains\Orders\Actions\BuildPublicOrderTrackingPayloadAction;
 use App\Domains\Orders\Actions\CreateOrderAction;
 use App\Domains\Orders\Enums\OrderSource;
 use App\Domains\Orders\Models\Order;
@@ -244,41 +245,25 @@ class MarketplaceController extends Controller
             return back()->withErrors(['quantity' => $e->getMessage()]);
         }
 
+        if ($request->user() !== null && $order->customer_email === null && $request->user()->email !== '') {
+            $order->update(['customer_email' => $request->user()->email]);
+        } else {
+            $request->session()->put('recent_guest_order_ulid', $order->ulid);
+        }
+
         return redirect()->route('public.orders.track', $order->ulid);
     }
 
-    public function trackOrder(Order $order): Response
+    public function trackOrder(Order $order, BuildPublicOrderTrackingPayloadAction $buildPayload): Response
     {
-        $order->load(['items', 'organization:id,name']);
+        $order->load(['organization:id,name']);
 
         return Inertia::render('storefront/order-tracking', [
             'store' => [
                 'name' => $order->organization->name ?? 'Souknet',
                 'subdomain' => '',
             ],
-            'order' => [
-                'ulid' => $order->ulid,
-                'reference' => $order->reference,
-                'status' => $order->status->value,
-                'confirmation_status' => $order->confirmation_status->value,
-                'fulfillment_status' => $order->fulfillment_status->value,
-                'delivery_status' => $order->delivery_status->value,
-                'customer_name' => $order->customer_name,
-                'wilaya_name' => $order->wilaya_name,
-                'subtotal_minor' => $order->subtotal_minor,
-                'delivery_fee_minor' => $order->delivery_fee_minor,
-                'total_minor' => $order->total_minor,
-                'currency_code' => $order->currency_code,
-                'created_at' => $order->created_at?->toIso8601String(),
-                'items' => $order->items->map(static fn (OrderItem $i): array => [
-                    'id' => $i->id,
-                    'product_name' => $i->product_name,
-                    'variant_name' => $i->variant_name,
-                    'quantity' => $i->quantity,
-                    'line_total_minor' => $i->line_total_minor,
-                    'currency_code' => $i->currency_code,
-                ])->all(),
-            ],
+            'order' => $buildPayload->execute($order),
         ]);
     }
 }

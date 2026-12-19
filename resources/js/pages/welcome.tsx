@@ -5,6 +5,7 @@ import {
     Building2,
     CheckCircle2,
     Headset,
+    LifeBuoy,
     Megaphone,
     ShoppingBag,
     Store,
@@ -14,6 +15,7 @@ import { MoneyDisplay } from '@/components/souknet/money-display';
 import { Button } from '@/components/ui/button';
 import { PublicLayout } from '@/layouts/public-layout';
 import { dashboard, login, register } from '@/routes';
+import { auth as agentAuth } from '@/routes/agent';
 import {
     index as directoryIndex,
     show as directoryShow,
@@ -352,6 +354,154 @@ export default function Welcome({
                     </div>
                 </section>
             )}
+
+            {/* Become an Agent (Confirmateur / Suivi) */}
+            <section className="border-b border-border py-14 md:py-16">
+                <div className="grid gap-8 rounded border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+                    <div className="space-y-3 lg:col-span-7">
+                        <div className="inline-flex items-center gap-2 text-xs font-medium text-primary">
+                            <Headset className="size-3.5" />
+                            <span>Souknet Operations Network</span>
+                        </div>
+                        <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                            Become a Confirmation or Follow-Up Agent
+                        </h2>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                            Work with Algerian e-commerce brands as an{' '}
+                            <span className="font-medium text-foreground">
+                                Agent Confirmateur
+                            </span>{' '}
+                            or{' '}
+                            <span className="font-medium text-foreground">
+                                Agent de Suivi
+                            </span>
+                            . Process fair-assigned COD queues from one focused
+                            workspace.
+                        </p>
+                        <div className="grid gap-3 pt-2 sm:grid-cols-2">
+                            <div className="rounded border border-border bg-secondary/35 p-3.5">
+                                <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                                    <Headset className="size-3.5 text-primary" />
+                                    Confirmateur (Confirmation)
+                                </div>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    Verify buyer orders by phone, confirm
+                                    wilaya/stop-desk details, and suggest store
+                                    upsells.
+                                </p>
+                            </div>
+                            <div className="rounded border border-border bg-secondary/35 p-3.5">
+                                <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                                    <LifeBuoy className="size-3.5 text-primary" />
+                                    Suivi (Delivery Follow-Up)
+                                </div>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    Handle delivery exceptions, reschedule
+                                    attempts, and reduce return rates across
+                                    carriers.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col items-start gap-3 rounded border border-border bg-secondary/30 p-5 lg:col-span-5">
+                        <div className="text-sm font-semibold text-foreground">
+                            Ready to join the agent workspace?
+                        </div>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                            Sign in or apply through the dedicated Agent Portal
+                            to join merchant teams or Souknet&apos;s shared
+                            confirmation &amp; follow-up pools.
+                        </p>
+                        <div className="flex flex-wrap gap-2.5 pt-1">
+                            <Button asChild>
+                                <Link href={agentAuth().url}>
+                                    <Headset className="me-1.5 size-4" />
+                                    Become an Agent
+                                </Link>
+                            </Button>
+                            <Button variant="outline" asChild>
+                                <Link href={agentAuth().url}>
+                                    Agent Sign In
+                                </Link>
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Become an Agent (Confirmateur / Suivi) */}
+            <section className="border-b border-border py-14 md:py-16">
+                <div className="grid gap-8 rounded border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+                    <div className="space-y-3 lg:col-span-7">
+                        <div className="inline-flex items-center gap-2 text-xs font-medium text-primary">
+                            <Headset className="size-3.5" />
+                            <span>Souknet Operations Network</span>
+                        </div>
+                        <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                            Become a Confirmation or Follow-Up Agent
+                        </h2>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                            Work with Algerian e-commerce brands as an{' '}
+                            <span className="font-medium text-foreground">
+                                Agent Confirmateur
+                            </span>{' '}
+                            or{' '}
+                            <span className="font-medium text-foreground">
+                                Agent de Suivi
+                            </span>
+                            . Process fair-assigned COD queues from one focused
+                            workspace.
+                        </p>
+                        <div className="grid gap-3 pt-2 sm:grid-cols-2">
+                            <div className="rounded border border-border bg-secondary/35 p-3.5">
+                                <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                                    <Headset className="size-3.5 text-primary" />
+                                    Confirmateur (Confirmation)
+                                </div>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    Verify buyer orders by phone, confirm
+                                    wilaya/stop-desk details, and suggest store
+                                    upsells.
+                                </p>
+                            </div>
+                            <div className="rounded border border-border bg-secondary/35 p-3.5">
+                                <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                                    <LifeBuoy className="size-3.5 text-primary" />
+                                    Suivi (Delivery Follow-Up)
+                                </div>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    Handle delivery exceptions, reschedule
+                                    attempts, and reduce return rates across
+                                    carriers.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col items-start gap-3 rounded border border-border bg-secondary/30 p-5 lg:col-span-5">
+                        <div className="text-sm font-semibold text-foreground">
+                            Ready to join the agent workspace?
+                        </div>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                            Sign in or apply through the dedicated Agent Portal
+                            to join merchant teams or Souknet&apos;s shared
+                            confirmation &amp; follow-up pools.
+                        </p>
+                        <div className="flex flex-wrap gap-2.5 pt-1">
+                            <Button asChild>
+                                <Link href={agentAuth().url}>
+                                    <Headset className="me-1.5 size-4" />
+                                    Become an Agent
+                                </Link>
+                            </Button>
+                            <Button variant="outline" asChild>
+                                <Link href={agentAuth().url}>Agent Sign In</Link>
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             {/* Closing CTA */}
             <section className="py-14 md:py-16">

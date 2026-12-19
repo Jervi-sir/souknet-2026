@@ -19,14 +19,19 @@ class DatabaseSeeder extends Seeder
             CatalogSeeder::class,
             DeliveryCompanySeeder::class,
             BillingPlanSeeder::class,
-            SouknetScaleSeeder::class,
         ]);
 
-        if (! User::query()->where('email', 'test@example.com')->exists()) {
-            User::factory()->create([
-                'name' => 'Test User',
-                'email' => 'test@example.com',
+        if (app()->environment('local', 'testing')) {
+            $this->call([
+                SouknetScaleSeeder::class,
             ]);
+
+            if (! User::query()->where('email', 'test@example.com')->exists()) {
+                User::factory()->create([
+                    'name' => 'Test User',
+                    'email' => 'test@example.com',
+                ]);
+            }
         }
     }
 }

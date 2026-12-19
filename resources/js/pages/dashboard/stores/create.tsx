@@ -81,7 +81,7 @@ export default function StoreCreate() {
     return (
         <>
             <Head title="Create Store" />
-            <div className="flex flex-1 flex-col ">
+            <div className="flex flex-1 flex-col">
                 <SettingsCard
                     title="Create store"
                     description="Launch a new storefront sales channel with its own logo, subdomain, and order pipeline."

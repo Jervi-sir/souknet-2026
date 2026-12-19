@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Souknet UI Design System — Visual Recap</title>
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link
+            href="https://fonts.bunny.net/css?family=inter:400,500,600,700|ibm-plex-sans-arabic:400,500,600,700"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --background: #f7f7f2;
+                --foreground: #20251f;
+                --card: #ffffff;
+                --primary: #365c48;
+                --primary-foreground: #ffffff;
+                --secondary: #efeee8;
+                --muted-foreground: #646c62;
+                --accent: #e2ebdf;
+                --destructive: #b43c32;
+                --success: #2f6b47;
+                --warning: #a16207;
+                --info: #2d5a7b;
+                --border: #dedfd7;
+                --sidebar: #efeee8;
+                --radius: 4px;
+            }
+            .dark {
+                --background: #121512;
+                --foreground: #e9ede7;
+                --card: #1a1e1a;
+                --primary: #a4c5a7;
+                --primary-foreground: #121512;
+                --secondary: #222822;
+                --muted-foreground: #a0aa9e;
+                --accent: #293b2d;
+                --destructive: #d96b62;
+                --success: #7bbd92;
+                --warning: #e0b05c;
+                --info: #7ab0d4;
+                --border: #303830;
+                --sidebar: #161a16;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                font-family:
+                    'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+                background: var(--background);
+                color: var(--foreground);
+                line-height: 1.5;
+                padding: 24px;
+            }
+            .container {
+                max-width: 1120px;
+                margin: 0 auto;
+                display: flex;
+                flex-direction: column;
+                gap: 28px;
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+            }
+            .header-bar {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 18px 22px;
+            }
+            h1 {
+                margin: 0;
+                font-size: 20px;
+                font-weight: 600;
+                letter-spacing: -0.02em;
+            }
+            h2 {
+                margin: 0 0 12px;
+                font-size: 13px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--muted-foreground);
+            }
+            p.muted {
+                margin: 4px 0 0;
+                font-size: 12px;
+                color: var(--muted-foreground);
+            }
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 7px 14px;
+                border-radius: var(--radius);
+                font-size: 13px;
+                font-weight: 500;
+                cursor: pointer;
+                border: 1px solid var(--border);
+                background: var(--card);
+                color: var(--foreground);
+            }
+            .btn-primary {
+                background: var(--primary);
+                color: var(--primary-foreground);
+                border-color: var(--primary);
+            }
+            .btn-destructive {
+                background: var(--destructive);
+                color: #fff;
+                border-color: var(--destructive);
+            }
+            .btn-secondary {
+                background: var(--secondary);
+                color: var(--foreground);
+            }
+            .swatches {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            .swatch {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                overflow: hidden;
+            }
+            .swatch-color {
+                height: 48px;
+                border-bottom: 1px solid var(--border);
+            }
+            .swatch-meta {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+            .swatch-meta strong {
+                display: block;
+                font-size: 12px;
+            }
+            .swatch-meta code {
+                color: var(--muted-foreground);
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                align-items: center;
+            }
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 2px 8px;
+                border-radius: 3px;
+                font-size: 12px;
+                font-weight: 500;
+                border: 1px solid var(--border);
+            }
+            .dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 999px;
+            }
+            .kpi-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 12px;
+            }
+            .kpi {
+                padding: 14px 16px;
+            }
+            .kpi-val {
+                font-size: 22px;
+                font-weight: 600;
+                margin-top: 6px;
+                font-variant-numeric: tabular-nums;
+            }
+            .settings-row {
+                display: grid;
+                grid-template-columns: 1fr 2fr;
+                gap: 24px;
+                padding: 20px 24px;
+                border-top: 1px solid var(--border);
+            }
+            @media (max-width: 720px) {
+                .settings-row {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .field-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 14px;
+            }
+            label {
+                display: block;
+                font-size: 12px;
+                font-weight: 500;
+                margin-bottom: 5px;
+            }
+            input,
+            select {
+                width: 100%;
+                padding: 8px 10px;
+                border-radius: var(--radius);
+                border: 1px solid var(--border);
+                background: var(--card);
+                color: var(--foreground);
+                font-size: 13px;
+                font-family: inherit;
+            }
+            input:disabled {
+                opacity: 0.55;
+                cursor: not-allowed;
+            }
+            .alert {
+                border-radius: var(--radius);
+                border: 1px solid var(--border);
+                padding: 12px 14px;
+                font-size: 12px;
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+            .alert strong {
+                font-size: 13px;
+            }
+            .switch {
+                position: relative;
+                width: 38px;
+                height: 22px;
+                border-radius: 999px;
+                border: 1px solid var(--border);
+                background: var(--secondary);
+                cursor: pointer;
+                transition: background 0.15s;
+            }
+            .switch[aria-checked='true'] {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+            .switch::after {
+                content: '';
+                position: absolute;
+                top: 2px;
+                inset-inline-start: 2px;
+                width: 16px;
+                height: 16px;
+                border-radius: 999px;
+                background: var(--card);
+                transition: transform 0.15s;
+            }
+            .switch[aria-checked='true']::after {
+                transform: translateX(16px);
+            }
+            [dir='rtl'] .switch[aria-checked='true']::after {
+                transform: translateX(-16px);
+            }
+            .toggle-group {
+                display: inline-flex;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                overflow: hidden;
+            }
+            .toggle-item {
+                padding: 6px 12px;
+                font-size: 12px;
+                font-weight: 500;
+                border: 0;
+                border-inline-end: 1px solid var(--border);
+                background: var(--card);
+                color: var(--muted-foreground);
+                cursor: pointer;
+            }
+            .toggle-item:last-child {
+                border-inline-end: 0;
+            }
+            .toggle-item.active {
+                background: var(--accent);
+                color: var(--foreground);
+            }
+            details.acc-item {
+                border-bottom: 1px solid var(--border);
+                padding: 12px 16px;
+            }
+            details.acc-item:last-child {
+                border-bottom: 0;
+            }
+            details.acc-item summary {
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: 600;
+                list-style: none;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            details.acc-item p {
+                margin: 8px 0 0;
+                font-size: 12px;
+                color: var(--muted-foreground);
+            }
+            .msg-shell {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .msg-scroll {
+                height: 240px;
+                overflow-y: auto;
+                padding: 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .msg-row {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+            .msg-row.out {
+                align-items: flex-end;
+            }
+            .msg-row.in {
+                align-items: flex-start;
+            }
+            .msg-bubble {
+                max-width: 78%;
+                padding: 8px 12px;
+                border-radius: 8px;
+                font-size: 12px;
+                border: 1px solid var(--border);
+                background: var(--secondary);
+                color: var(--foreground);
+            }
+            .msg-row.out .msg-bubble {
+                background: var(--primary);
+                color: var(--primary-foreground);
+                border-color: var(--primary);
+            }
+            .msg-sys {
+                align-self: center;
+                font-size: 11px;
+                color: var(--muted-foreground);
+                background: var(--secondary);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 2px 10px;
+            }
+            .msg-composer {
+                display: flex;
+                gap: 8px;
+                padding: 10px 12px;
+                border-top: 1px solid var(--border);
+                background: var(--secondary);
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 13px;
+            }
+            th,
+            td {
+                padding: 11px 16px;
+                text-align: start;
+                border-bottom: 1px solid var(--border);
+            }
+            th {
+                background: var(--secondary);
+                font-size: 12px;
+                color: var(--muted-foreground);
+                font-weight: 500;
+            }
+            .text-end {
+                text-align: end;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="card header-bar">
+                <div>
+                    <h1>Souknet Design System — UI Recap</h1>
+                    <p class="muted">
+                        Warm Ivory &amp; Muted Forest Green (Light) · Deep
+                        Charcoal &amp; Sage Green (Dark) · Radius 0.25rem
+                    </p>
+                </div>
+                <div class="row">
+                    <button
+                        class="btn"
+                        onclick="
+                            document.documentElement.classList.toggle('dark')
+                        "
+                    >
+                        Toggle Dark Mode
+                    </button>
+                    <button
+                        class="btn"
+                        onclick="
+                            document.documentElement.dir =
+                                document.documentElement.dir === 'rtl'
+                                    ? 'ltr'
+                                    : 'rtl'
+                        "
+                    >
+                        Toggle RTL / LTR
+                    </button>
+                </div>
+            </div>
+
+            <section>
+                <h2>Color Tokens</h2>
+                <div class="swatches">
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--background)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--background</strong
+                            ><code>#f7f7f2 / #121512</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--card)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--card</strong
+                            ><code>#ffffff / #1a1e1a</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--primary)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--primary</strong
+                            ><code>#365c48 / #a4c5a7</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--secondary)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--secondary</strong
+                            ><code>#efeee8 / #222822</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--accent)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--accent</strong
+                            ><code>#e2ebdf / #293b2d</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--success)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--success</strong
+                            ><code>#2f6b47 / #7bbd92</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--warning)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--warning</strong
+                            ><code>#a16207 / #e0b05c</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--destructive)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--destructive</strong
+                            ><code>#b43c32 / #d96b62</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--info)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--info</strong
+                            ><code>#2d5a7b / #7ab0d4</code>
+                        </div>
+                    </div>
+                    <div class="swatch">
+                        <div
+                            class="swatch-color"
+                            style="background: var(--border)"
+                        ></div>
+                        <div class="swatch-meta">
+                            <strong>--border</strong
+                            ><code>#dedfd7 / #303830</code>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Buttons &amp; Status Badges</h2>
+                <div
+                    class="card"
+                    style="
+                        padding: 18px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 14px;
+                    "
+                >
+                    <div class="row">
+                        <button class="btn btn-primary">Primary Action</button>
+                        <button class="btn">Outline Button</button>
+                        <button class="btn btn-secondary">Secondary</button>
+                        <button class="btn btn-destructive">Destructive</button>
+                    </div>
+                    <div class="row">
+                        <span class="badge" style="background: var(--secondary)"
+                            ><span
+                                class="dot"
+                                style="background: var(--muted-foreground)"
+                            ></span
+                            >neutral</span
+                        >
+                        <span
+                            class="badge"
+                            style="
+                                color: var(--success);
+                                border-color: color-mix(
+                                    in srgb,
+                                    var(--success) 35%,
+                                    transparent
+                                );
+                                background: color-mix(
+                                    in srgb,
+                                    var(--success) 10%,
+                                    transparent
+                                );
+                            "
+                            ><span
+                                class="dot"
+                                style="background: var(--success)"
+                            ></span
+                            >confirmed</span
+                        >
+                        <span
+                            class="badge"
+                            style="
+                                color: var(--warning);
+                                border-color: color-mix(
+                                    in srgb,
+                                    var(--warning) 35%,
+                                    transparent
+                                );
+                                background: color-mix(
+                                    in srgb,
+                                    var(--warning) 10%,
+                                    transparent
+                                );
+                            "
+                            ><span
+                                class="dot"
+                                style="background: var(--warning)"
+                            ></span
+                            >unpaid</span
+                        >
+                        <span
+                            class="badge"
+                            style="
+                                color: var(--info);
+                                border-color: color-mix(
+                                    in srgb,
+                                    var(--info) 35%,
+                                    transparent
+                                );
+                                background: color-mix(
+                                    in srgb,
+                                    var(--info) 10%,
+                                    transparent
+                                );
+                            "
+                            ><span
+                                class="dot"
+                                style="background: var(--info)"
+                            ></span
+                            >in_transit</span
+                        >
+                        <span
+                            class="badge"
+                            style="
+                                color: var(--destructive);
+                                border-color: color-mix(
+                                    in srgb,
+                                    var(--destructive) 35%,
+                                    transparent
+                                );
+                                background: color-mix(
+                                    in srgb,
+                                    var(--destructive) 10%,
+                                    transparent
+                                );
+                            "
+                            ><span
+                                class="dot"
+                                style="background: var(--destructive)"
+                            ></span
+                            >cancelled</span
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>KPI Cards</h2>
+                <div class="kpi-grid">
+                    <div class="card kpi">
+                        <p class="muted">Total Orders</p>
+                        <div class="kpi-val">16,000</div>
+                    </div>
+                    <div class="card kpi">
+                        <p class="muted">Confirmed Rate</p>
+                        <div class="kpi-val">82.4%</div>
+                    </div>
+                    <div class="card kpi">
+                        <p class="muted">Active Agents</p>
+                        <div class="kpi-val">2,000</div>
+                    </div>
+                    <div class="card kpi">
+                        <p class="muted">COD Revenue</p>
+                        <div class="kpi-val" dir="ltr">4,825,000 DZD</div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Two-Column SettingsCard Pattern</h2>
+                <div class="card">
+                    <div class="header-bar">
+                        <div>
+                            <strong style="font-size: 16px"
+                                >Organization Settings</strong
+                            >
+                            <p class="muted">
+                                Manage your organization identity and regional
+                                preferences.
+                            </p>
+                        </div>
+                        <span
+                            class="badge"
+                            style="
+                                color: var(--success);
+                                border-color: color-mix(
+                                    in srgb,
+                                    var(--success) 35%,
+                                    transparent
+                                );
+                                background: color-mix(
+                                    in srgb,
+                                    var(--success) 10%,
+                                    transparent
+                                );
+                            "
+                            ><span
+                                class="dot"
+                                style="background: var(--success)"
+                            ></span
+                            >Active</span
+                        >
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <strong style="font-size: 14px"
+                                >Organization identity</strong
+                            >
+                            <p class="muted">
+                                Basic information used to identify your
+                                organization across the platform.
+                            </p>
+                        </div>
+                        <div class="field-grid">
+                            <div>
+                                <label>Organization name</label
+                                ><input value="Atlas Commerce DZ" />
+                            </div>
+                            <div>
+                                <label>Organization slug</label
+                                ><input dir="ltr" value="atlas-commerce" />
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        style="
+                            display: flex;
+                            justify-content: flex-end;
+                            gap: 10px;
+                            padding: 14px 24px;
+                            border-top: 1px solid var(--border);
+                        "
+                    >
+                        <button class="btn">Discard changes</button>
+                        <button class="btn btn-primary">Save changes</button>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Editorial Data Table</h2>
+                <div class="card" style="overflow-x: auto">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Wilaya</th>
+                                <th>Status</th>
+                                <th class="text-end">Total COD</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>ORD-2026-00412</strong></td>
+                                <td>
+                                    Karim Benali
+                                    <div class="muted" dir="ltr">
+                                        0550 12 34 56
+                                    </div>
+                                </td>
+                                <td>16 - Alger</td>
+                                <td>
+                                    <span
+                                        class="badge"
+                                        style="
+                                            color: var(--success);
+                                            border-color: color-mix(
+                                                in srgb,
+                                                var(--success) 35%,
+                                                transparent
+                                            );
+                                            background: color-mix(
+                                                in srgb,
+                                                var(--success) 10%,
+                                                transparent
+                                            );
+                                        "
+                                        ><span
+                                            class="dot"
+                                            style="background: var(--success)"
+                                        ></span
+                                        >confirmed</span
+                                    >
+                                </td>
+                                <td class="text-end" dir="ltr">
+                                    <strong>3,900 DZD</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>ORD-2026-00411</strong></td>
+                                <td>
+                                    Amina Khelifi
+                                    <div class="muted" dir="ltr">
+                                        0661 98 76 54
+                                    </div>
+                                </td>
+                                <td>31 - Oran</td>
+                                <td>
+                                    <span
+                                        class="badge"
+                                        style="
+                                            color: var(--warning);
+                                            border-color: color-mix(
+                                                in srgb,
+                                                var(--warning) 35%,
+                                                transparent
+                                            );
+                                            background: color-mix(
+                                                in srgb,
+                                                var(--warning) 10%,
+                                                transparent
+                                            );
+                                        "
+                                        ><span
+                                            class="dot"
+                                            style="background: var(--warning)"
+                                        ></span
+                                        >queued</span
+                                    >
+                                </td>
+                                <td class="text-end" dir="ltr">
+                                    <strong>5,200 DZD</strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section>
+                <h2>Inputs, Select Options, Checkboxes &amp; Toggles</h2>
+                <div
+                    class="card"
+                    style="
+                        padding: 20px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 18px;
+                    "
+                >
+                    <div class="field-grid">
+                        <div>
+                            <label>Text / Search Input</label>
+                            <input
+                                placeholder="Search orders, SKU, or customer..."
+                            />
+                        </div>
+                        <div>
+                            <label>Select Options (Wilaya)</label>
+                            <select>
+                                <optgroup label="Popular">
+                                    <option value="16">16 - Alger</option>
+                                    <option value="31">31 - Oran</option>
+                                    <option value="25">25 - Constantine</option>
+                                </optgroup>
+                                <optgroup label="Other">
+                                    <option value="09">09 - Blida</option>
+                                    <option value="19">19 - Sétif</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Validation Error</label>
+                            <input
+                                dir="ltr"
+                                value="0550"
+                                style="border-color: var(--destructive)"
+                            />
+                            <p class="muted" style="color: var(--destructive)">
+                                Phone must be at least 10 digits.
+                            </p>
+                        </div>
+                        <div>
+                            <label>Disabled Input</label>
+                            <input value="DZD (Locked)" disabled />
+                        </div>
+                    </div>
+
+                    <div
+                        class="row"
+                        style="
+                            justify-content: space-between;
+                            border-top: 1px solid var(--border);
+                            padding-top: 14px;
+                        "
+                    >
+                        <div
+                            style="
+                                display: flex;
+                                flex-direction: column;
+                                gap: 8px;
+                            "
+                        >
+                            <label
+                                style="
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 8px;
+                                    margin: 0;
+                                    font-weight: 400;
+                                    cursor: pointer;
+                                "
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked
+                                    style="
+                                        width: 15px;
+                                        height: 15px;
+                                        accent-color: var(--primary);
+                                    "
+                                />
+                                Auto-enqueue new COD orders for confirmation
+                            </label>
+                            <label
+                                style="
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 8px;
+                                    margin: 0;
+                                    font-weight: 400;
+                                    cursor: pointer;
+                                "
+                            >
+                                <input
+                                    type="checkbox"
+                                    style="
+                                        width: 15px;
+                                        height: 15px;
+                                        accent-color: var(--primary);
+                                    "
+                                />
+                                Send SMS tracking link on dispatch
+                            </label>
+                        </div>
+
+                        <div class="row" style="gap: 14px">
+                            <div class="row" style="gap: 8px">
+                                <span style="font-size: 12px">Switch</span>
+                                <button
+                                    type="button"
+                                    class="switch"
+                                    aria-checked="true"
+                                    onclick="
+                                        this.setAttribute(
+                                            'aria-checked',
+                                            this.getAttribute(
+                                                'aria-checked',
+                                            ) === 'true'
+                                                ? 'false'
+                                                : 'true',
+                                        )
+                                    "
+                                ></button>
+                            </div>
+                            <div class="toggle-group" id="demo-toggle-group">
+                                <button
+                                    type="button"
+                                    class="toggle-item active"
+                                    onclick="setToggle(this)"
+                                >
+                                    Home
+                                </button>
+                                <button
+                                    type="button"
+                                    class="toggle-item"
+                                    onclick="setToggle(this)"
+                                >
+                                    Stop Desk
+                                </button>
+                                <button
+                                    type="button"
+                                    class="toggle-item"
+                                    onclick="setToggle(this)"
+                                >
+                                    Pickup
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Alerts</h2>
+                <div
+                    style="
+                        display: grid;
+                        grid-template-columns: repeat(
+                            auto-fit,
+                            minmax(240px, 1fr)
+                        );
+                        gap: 10px;
+                    "
+                >
+                    <div
+                        class="alert"
+                        style="
+                            color: var(--info);
+                            border-color: color-mix(
+                                in srgb,
+                                var(--info) 35%,
+                                transparent
+                            );
+                            background: color-mix(
+                                in srgb,
+                                var(--info) 10%,
+                                transparent
+                            );
+                        "
+                    >
+                        <strong>Webhook Ready</strong>
+                        <span
+                            >Copy your endpoint and secret to start syncing
+                            external orders.</span
+                        >
+                    </div>
+                    <div
+                        class="alert"
+                        style="
+                            color: var(--success);
+                            border-color: color-mix(
+                                in srgb,
+                                var(--success) 35%,
+                                transparent
+                            );
+                            background: color-mix(
+                                in srgb,
+                                var(--success) 10%,
+                                transparent
+                            );
+                        "
+                    >
+                        <strong>Sync Completed</strong>
+                        <span
+                            >24 orders imported and 0 duplicates skipped.</span
+                        >
+                    </div>
+                    <div
+                        class="alert"
+                        style="
+                            color: var(--warning);
+                            border-color: color-mix(
+                                in srgb,
+                                var(--warning) 35%,
+                                transparent
+                            );
+                            background: color-mix(
+                                in srgb,
+                                var(--warning) 10%,
+                                transparent
+                            );
+                        "
+                    >
+                        <strong>Low Stock Warning</strong>
+                        <span
+                            >3 variants have fewer than 5 available units
+                            remaining.</span
+                        >
+                    </div>
+                    <div
+                        class="alert"
+                        style="
+                            color: var(--destructive);
+                            border-color: color-mix(
+                                in srgb,
+                                var(--destructive) 35%,
+                                transparent
+                            );
+                            background: color-mix(
+                                in srgb,
+                                var(--destructive) 10%,
+                                transparent
+                            );
+                        "
+                    >
+                        <strong>Carrier Sync Failed</strong>
+                        <span
+                            >Carrier API returned HTTP 401. Check your
+                            credentials.</span
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Accordion</h2>
+                <div class="card">
+                    <details class="acc-item" open>
+                        <summary>
+                            How does atomic stock reservation work?
+                            <span>▾</span>
+                        </summary>
+                        <p>
+                            Stock is reserved inside a PostgreSQL row-locked
+                            transaction on order creation, released on
+                            pre-dispatch cancellation, and consumed on dispatch.
+                        </p>
+                    </details>
+                    <details class="acc-item">
+                        <summary>
+                            Can I connect Shopify, WooCommerce, and Google
+                            Sheets? <span>▾</span>
+                        </summary>
+                        <p>
+                            Yes — run an initial historical sync to import
+                            existing orders, then receive new orders in real
+                            time via secret-verified webhooks.
+                        </p>
+                    </details>
+                    <details class="acc-item">
+                        <summary>
+                            How are Confirmateur and Suivi agents isolated?
+                            <span>▾</span>
+                        </summary>
+                        <p>
+                            Each agent profile declares its operational
+                            departments (confirmation and/or followup) and
+                            receives tasks through fair tenant round-robin.
+                        </p>
+                    </details>
+                </div>
+            </section>
+
+            <section>
+                <h2>Message &amp; Message Scroller</h2>
+                <div class="card msg-shell">
+                    <div class="msg-scroll" id="msg-scroll">
+                        <div class="msg-sys">
+                            Order ORD-2026-00412 assigned to Confirmateur
+                        </div>
+                        <div class="msg-row in">
+                            <span class="muted">Karim Benali (Customer)</span>
+                            <div class="msg-bubble">
+                                Salam, can we switch delivery to Alger Centre
+                                Stop Desk?
+                            </div>
+                        </div>
+                        <div class="msg-row out">
+                            <span class="muted">Yacine (Agent)</span>
+                            <div class="msg-bubble">
+                                Wa alaykum salam! Updated to Stop Desk (250
+                                DZD). New COD total is 3,750 DZD.
+                            </div>
+                        </div>
+                    </div>
+                    <form class="msg-composer" onsubmit="sendDemoMsg(event)">
+                        <input
+                            id="msg-input"
+                            placeholder="Type a message and press Enter..."
+                        />
+                        <button type="submit" class="btn btn-primary">
+                            Send
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <script>
+            function setToggle(btn) {
+                btn.parentElement
+                    .querySelectorAll('.toggle-item')
+                    .forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            function sendDemoMsg(e) {
+                e.preventDefault();
+                const input = document.getElementById('msg-input');
+                const text = input.value.trim();
+                if (!text) return;
+                const box = document.getElementById('msg-scroll');
+                const row = document.createElement('div');
+                row.className = 'msg-row out';
+                row.innerHTML =
+                    '<span class="muted">You</span><div class="msg-bubble"></div>';
+                row.querySelector('.msg-bubble').textContent = text;
+                box.appendChild(row);
+                box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+                input.value = '';
+            }
+        </script>
+    </body>
+</html>

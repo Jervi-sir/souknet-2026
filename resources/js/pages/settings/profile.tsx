@@ -7,6 +7,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import SettingsLayout from './layout';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
@@ -25,7 +26,14 @@ export default function Profile({
     const { auth } = usePage<PageProps>().props;
 
     return (
-        <>
+        <SettingsLayout
+            breadcrumbs={[
+                {
+                    title: 'Profile settings',
+                    href: edit(),
+                },
+            ]}
+        >
             <Head title="Profile settings" />
 
             <h1 className="sr-only">Profile settings</h1>
@@ -124,15 +132,6 @@ export default function Profile({
             </div>
 
             <DeleteUser />
-        </>
+        </SettingsLayout>
     );
 }
-
-Profile.layout = {
-    breadcrumbs: [
-        {
-            title: 'Profile settings',
-            href: edit(),
-        },
-    ],
-};

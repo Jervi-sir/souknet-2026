@@ -52,11 +52,11 @@ export default function LandingPagesIndex({
         event.preventDefault();
         const promoMinor = form.data.promo_price_dzd
             ? Math.max(
-                0,
-                Math.round(
-                    Number.parseFloat(form.data.promo_price_dzd) * 100,
-                ),
-            )
+                  0,
+                  Math.round(
+                      Number.parseFloat(form.data.promo_price_dzd) * 100,
+                  ),
+              )
             : null;
 
         form.transform((data) => ({

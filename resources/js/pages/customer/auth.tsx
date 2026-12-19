@@ -13,20 +13,30 @@ import { login, register } from '@/routes/customer/auth';
 
 type CustomerAuthProps = {
     status?: string;
+    initialMode?: 'login' | 'register';
+    prefill?: {
+        name: string;
+        phone: string;
+        order_reference: string;
+    } | null;
 };
 
-export default function CustomerAuth({ status }: CustomerAuthProps) {
-    const [mode, setMode] = useState<'login' | 'register'>('login');
+export default function CustomerAuth({
+    status,
+    initialMode = 'login',
+    prefill = null,
+}: CustomerAuthProps) {
+    const [mode, setMode] = useState<'login' | 'register'>(initialMode);
 
     const loginForm = useForm({
-        identifier: '',
+        identifier: prefill?.phone ?? '',
         password: '',
         remember: false,
     });
 
     const registerForm = useForm({
-        name: '',
-        phone: '',
+        name: prefill?.name ?? '',
+        phone: prefill?.phone ?? '',
         email: '',
         password: '',
         password_confirmation: '',
@@ -88,6 +98,16 @@ export default function CustomerAuth({ status }: CustomerAuthProps) {
                 {status && (
                     <div className="rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-center text-xs font-medium text-emerald-700 dark:text-emerald-300">
                         {status}
+                    </div>
+                )}
+
+                {prefill?.order_reference && (
+                    <div className="rounded border border-primary/25 bg-primary/5 px-3 py-2 text-center text-xs text-foreground">
+                        Order{' '}
+                        <span className="font-mono font-semibold">
+                            {prefill.order_reference}
+                        </span>{' '}
+                        will be linked to your customer account.
                     </div>
                 )}
 
@@ -194,7 +214,9 @@ export default function CustomerAuth({ status }: CustomerAuthProps) {
                                     }
                                     placeholder="Karim Benali"
                                 />
-                                <InputError message={registerForm.errors.name} />
+                                <InputError
+                                    message={registerForm.errors.name}
+                                />
                             </div>
 
                             <div className="grid gap-1.5">

@@ -98,7 +98,25 @@ class OrderController extends Controller
             ->get(['id', 'code', 'name_fr'])
             ->map(static fn (Wilaya $w): array => [
                 'id' => $w->id,
+                'code' => $w->code,
                 'label' => "{$w->code} - {$w->name_fr}",
+                'home_fee_minor' => $w->code === '16' ? 40000 : 60000,
+                'desk_fee_minor' => $w->code === '16' ? 25000 : 40000,
+                'desks' => [
+                    "{$w->name_fr} Centre — Stop Desk",
+                    "{$w->name_fr} Gare / Relay Hub",
+                ],
+            ])
+            ->all();
+
+        $communes = Commune::query()
+            ->where('is_active', true)
+            ->orderBy('name_fr')
+            ->get(['id', 'wilaya_id', 'name_fr'])
+            ->map(static fn (Commune $c): array => [
+                'id' => $c->id,
+                'wilaya_id' => $c->wilaya_id,
+                'label' => $c->name_fr,
             ])
             ->all();
 
@@ -106,6 +124,7 @@ class OrderController extends Controller
             'stores' => $stores,
             'variants' => $variants,
             'wilayas' => $wilayas,
+            'communes' => $communes,
         ]);
     }
 
@@ -123,6 +142,9 @@ class OrderController extends Controller
          *     customer_phone: string,
          *     customer_email?: string|null,
          *     wilaya_id?: int|null,
+         *     commune_id?: int|null,
+         *     delivery_type?: string|null,
+         *     desk_name?: string|null,
          *     delivery_address?: string|null,
          *     delivery_fee_minor?: int,
          *     discount_minor?: int,
@@ -136,6 +158,9 @@ class OrderController extends Controller
             'customer_phone' => ['required', 'string', 'min:8', 'max:32'],
             'customer_email' => ['nullable', 'email', 'max:180'],
             'wilaya_id' => ['nullable', 'integer', 'exists:wilayas,id'],
+            'commune_id' => ['nullable', 'integer', 'exists:communes,id'],
+            'delivery_type' => ['nullable', 'string', Rule::in(['home', 'desk'])],
+            'desk_name' => ['nullable', 'string', 'max:255'],
             'delivery_address' => ['nullable', 'string', 'max:500'],
             'delivery_fee_minor' => ['sometimes', 'integer', 'min:0'],
             'discount_minor' => ['sometimes', 'integer', 'min:0'],
@@ -145,8 +170,20 @@ class OrderController extends Controller
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],
         ]);
 
+        $deliveryType = $validated['delivery_type'] ?? 'home';
+        $metadata = array_filter([
+            'delivery_type' => $deliveryType,
+            'desk_name' => $deliveryType === 'desk' ? ($validated['desk_name'] ?? null) : null,
+        ], static fn (mixed $v): bool => $v !== null);
+
         try {
-            $order = $createOrder->execute($organization, $validated, $request->user());
+            $order = $createOrder->execute($organization, [
+                ...$validated,
+                'delivery_address' => $deliveryType === 'desk'
+                    ? ($validated['desk_name'] ?? null)
+                    : ($validated['delivery_address'] ?? null),
+                'metadata' => $metadata,
+            ], $request->user());
         } catch (InsufficientStockException|InvalidArgumentException $e) {
             return back()->withErrors(['items' => $e->getMessage()]);
         }

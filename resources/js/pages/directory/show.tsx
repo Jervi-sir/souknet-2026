@@ -1,15 +1,18 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
     BadgeCheck,
     Building2,
+    Calendar,
+    CheckCircle2,
     Globe,
     Mail,
     MapPin,
     Phone,
     ShoppingBag,
     Store,
+    Users,
 } from 'lucide-react';
 import { MoneyDisplay } from '@/components/souknet/money-display';
 import { StatusBadge } from '@/components/souknet/status-badge';
@@ -44,7 +47,22 @@ type DirectoryShowProps = {
         description: string | null;
         category: string | null;
         wilaya: string | null;
+        commune?: string | null;
         address_line: string | null;
+        founded_year?: number | null;
+        team_size?: string | null;
+        business_type?: string | null;
+        social_links?: {
+            instagram?: string | null;
+            facebook?: string | null;
+            tiktok?: string | null;
+            whatsapp?: string | null;
+        };
+        track_record?: {
+            active_since: string | null;
+            orders_fulfilled_tier: string;
+            delivery_success_rate: number | null;
+        } | null;
         phone: string | null;
         email: string | null;
         website_url: string | null;
@@ -80,6 +98,14 @@ export default function BusinessDirectoryShow({
     catalog,
     relatedBusinesses,
 }: DirectoryShowProps) {
+    function handleGoBack() {
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            router.visit(directoryIndex().url);
+        }
+    }
+
     return (
         <PublicLayout>
             <Head title={`${business.name} — Souknet Directory`} />
@@ -87,13 +113,14 @@ export default function BusinessDirectoryShow({
             <div className="w-full space-y-8">
                 {/* Breadcrumb */}
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <Link
-                        href={directoryIndex().url}
-                        className="inline-flex items-center gap-1 hover:text-foreground"
+                    <button
+                        type="button"
+                        onClick={handleGoBack}
+                        className="inline-flex cursor-pointer items-center gap-1 hover:text-foreground"
                     >
                         <ArrowLeft className="size-3.5" />
-                        Business Directory
-                    </Link>
+                        Go back
+                    </button>
                     <span aria-hidden="true">/</span>
                     <span className="truncate font-medium text-foreground">
                         {business.name}
@@ -151,10 +178,12 @@ export default function BusinessDirectoryShow({
                                     {business.category && (
                                         <span>{business.category}</span>
                                     )}
-                                    {business.wilaya && (
+                                    {(business.wilaya || business.commune) && (
                                         <span className="flex items-center gap-1">
                                             <MapPin className="size-3.5" />
-                                            {business.wilaya}
+                                            {[business.wilaya, business.commune]
+                                                .filter(Boolean)
+                                                .join(' · ')}
                                         </span>
                                     )}
                                     {business.is_verified && (
@@ -323,8 +352,148 @@ export default function BusinessDirectoryShow({
                                         <span>{business.address_line}</span>
                                     </li>
                                 )}
+                                {business.social_links?.whatsapp && (
+                                    <li className="flex items-center gap-2">
+                                        <Phone className="size-4 shrink-0 text-emerald-600" />
+                                        <span dir="ltr">
+                                            WhatsApp:{' '}
+                                            {business.social_links.whatsapp}
+                                        </span>
+                                    </li>
+                                )}
                             </ul>
+
+                            {(business.social_links?.instagram ||
+                                business.social_links?.facebook ||
+                                business.social_links?.tiktok) && (
+                                <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3 text-xs">
+                                    {business.social_links.instagram && (
+                                        <a
+                                            href={
+                                                business.social_links.instagram
+                                            }
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="rounded border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground"
+                                        >
+                                            Instagram
+                                        </a>
+                                    )}
+                                    {business.social_links.facebook && (
+                                        <a
+                                            href={
+                                                business.social_links.facebook
+                                            }
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="rounded border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground"
+                                        >
+                                            Facebook
+                                        </a>
+                                    )}
+                                    {business.social_links.tiktok && (
+                                        <a
+                                            href={business.social_links.tiktok}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="rounded border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground"
+                                        >
+                                            TikTok
+                                        </a>
+                                    )}
+                                </div>
+                            )}
                         </div>
+
+                        {(business.founded_year ||
+                            business.team_size ||
+                            business.business_type) && (
+                            <div className="rounded border border-border bg-card p-5 text-sm">
+                                <h2 className="font-semibold text-foreground">
+                                    Company & Scale
+                                </h2>
+                                <ul className="mt-3 space-y-2.5 text-xs text-muted-foreground">
+                                    {business.business_type && (
+                                        <li className="flex items-center justify-between">
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <Building2 className="size-3.5" />
+                                                Business Type
+                                            </span>
+                                            <span className="font-medium text-foreground capitalize">
+                                                {business.business_type}
+                                            </span>
+                                        </li>
+                                    )}
+                                    {business.team_size && (
+                                        <li className="flex items-center justify-between">
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <Users className="size-3.5" />
+                                                Team Size
+                                            </span>
+                                            <span className="font-medium text-foreground">
+                                                {business.team_size} employees
+                                            </span>
+                                        </li>
+                                    )}
+                                    {business.founded_year && (
+                                        <li className="flex items-center justify-between">
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <Calendar className="size-3.5" />
+                                                Established
+                                            </span>
+                                            <span className="font-medium text-foreground tabular-nums">
+                                                {business.founded_year}
+                                            </span>
+                                        </li>
+                                    )}
+                                </ul>
+                            </div>
+                        )}
+
+                        {business.track_record && (
+                            <div className="rounded border border-primary/25 bg-card p-5 text-sm">
+                                <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                                    <CheckCircle2 className="size-4 text-primary" />
+                                    Souknet Verified Track Record
+                                </div>
+                                <ul className="mt-3 space-y-2.5 text-xs text-muted-foreground">
+                                    {business.track_record.active_since && (
+                                        <li className="flex items-center justify-between">
+                                            <span>Active on Souknet</span>
+                                            <span className="font-medium text-foreground">
+                                                Since{' '}
+                                                {
+                                                    business.track_record
+                                                        .active_since
+                                                }
+                                            </span>
+                                        </li>
+                                    )}
+                                    <li className="flex items-center justify-between">
+                                        <span>Orders Fulfilled</span>
+                                        <span className="font-medium text-foreground tabular-nums">
+                                            {
+                                                business.track_record
+                                                    .orders_fulfilled_tier
+                                            }
+                                        </span>
+                                    </li>
+                                    {business.track_record
+                                        .delivery_success_rate !== null && (
+                                        <li className="flex items-center justify-between">
+                                            <span>Delivery Success Rate</span>
+                                            <span className="font-medium text-emerald-600 tabular-nums dark:text-emerald-400">
+                                                {
+                                                    business.track_record
+                                                        .delivery_success_rate
+                                                }
+                                                %
+                                            </span>
+                                        </li>
+                                    )}
+                                </ul>
+                            </div>
+                        )}
                     </aside>
                 </div>
 

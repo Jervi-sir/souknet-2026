@@ -9,6 +9,7 @@ use App\Domains\Catalogs\Models\BusinessCategory;
 use App\Domains\Catalogs\Models\Commune;
 use App\Domains\Catalogs\Models\Wilaya;
 use App\Domains\Organizations\Models\Organization;
+use App\Domains\Stores\Models\Store;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $ulid
  * @property int $organization_id
+ * @property int|null $store_id
  * @property int|null $business_category_id
  * @property int|null $wilaya_id
  * @property int|null $commune_id
@@ -33,17 +35,22 @@ use Illuminate\Support\Str;
  * @property string|null $email
  * @property string|null $website_url
  * @property string|null $address_line
+ * @property int|null $founded_year
+ * @property string|null $team_size
+ * @property string|null $business_type
  * @property string|null $logo_path
  * @property string|null $cover_path
  * @property array<string, mixed> $opening_hours
  * @property array<string, mixed> $social_links
  * @property bool $is_published
+ * @property bool $show_track_record
  * @property VerificationStatus $verification_status
  * @property Carbon|null $verified_at
  */
 #[Fillable([
     'ulid',
     'organization_id',
+    'store_id',
     'business_category_id',
     'wilaya_id',
     'commune_id',
@@ -55,11 +62,15 @@ use Illuminate\Support\Str;
     'email',
     'website_url',
     'address_line',
+    'founded_year',
+    'team_size',
+    'business_type',
     'logo_path',
     'cover_path',
     'opening_hours',
     'social_links',
     'is_published',
+    'show_track_record',
     'verification_status',
     'verified_at',
 ])]
@@ -80,9 +91,11 @@ class BusinessProfile extends Model
     protected function casts(): array
     {
         return [
+            'founded_year' => 'integer',
             'opening_hours' => 'array',
             'social_links' => 'array',
             'is_published' => 'boolean',
+            'show_track_record' => 'boolean',
             'verification_status' => VerificationStatus::class,
             'verified_at' => 'datetime',
         ];
@@ -114,6 +127,14 @@ class BusinessProfile extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    /**
+     * @return BelongsTo<Store, $this>
+     */
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(Store::class);
     }
 
     /**
